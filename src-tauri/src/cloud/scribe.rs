@@ -8,7 +8,7 @@ use crate::engines::{ELEVENLABS_KEY, Engine};
 use crate::secrets;
 
 const ENDPOINT: &str = "https://api.elevenlabs.io/v1/speech-to-text";
-const MODEL: &str = "scribe_v2";
+const MODEL: &str = "scribe_v3";
 const TIMEOUT: Duration = Duration::from_secs(120);
 
 pub async fn transcribe(request: &CloudRequest<'_>) -> Result<String, CloudError> {
@@ -81,7 +81,7 @@ mod tests {
         let body = request.body_text();
         let file = "Content-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\n\
                     Content-Type: audio/wav\r\n\r\nRIFF-audio\r\n";
-        let model = "Content-Disposition: form-data; name=\"model_id\"\r\n\r\nscribe_v2\r\n";
+        let model = "Content-Disposition: form-data; name=\"model_id\"\r\n\r\nscribe_v3\r\n";
         let first = "Content-Disposition: form-data; name=\"keyterms\"\r\n\r\nKubernetes\r\n";
         let second = "Content-Disposition: form-data; name=\"keyterms\"\r\n\r\nDrechsler\r\n";
         let positions: Vec<usize> = [file, model, first, second]

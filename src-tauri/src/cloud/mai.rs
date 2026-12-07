@@ -8,7 +8,7 @@ use super::{CloudError, CloudRequest};
 use crate::engines::{AZURE_SPEECH_KEY, Engine};
 use crate::secrets;
 
-const MODEL: &str = "MAI-Transcribe-2";
+const MODEL: &str = "MAI-Transcribe-2.5";
 const API_VERSION: &str = "2025-10-15";
 const MAX_PHRASES: usize = 50;
 const TIMEOUT: Duration = Duration::from_secs(120);
@@ -134,7 +134,7 @@ mod tests {
         assert_eq!(endpoint("my speech resource"), None);
         assert_eq!(
             CloudError::MissingEndpoint.to_string(),
-            "MAI-Transcribe-2 needs your Azure Speech endpoint. Add it in Settings."
+            "MAI-Transcribe-2.5 needs your Azure Speech endpoint. Add it in Settings."
         );
     }
 
@@ -145,7 +145,7 @@ mod tests {
             json!({
                 "enhancedMode": {
                     "enabled": true,
-                    "model": "MAI-Transcribe-2",
+                    "model": "MAI-Transcribe-2.5",
                     "modelOptions": { "transcribeStyle": "clean", "timestamps": "none" },
                 }
             })
@@ -224,7 +224,7 @@ mod tests {
         ));
         assert_eq!(
             error.to_string(),
-            "MAI-Transcribe-2 request failed (404). Internet up, key and endpoint right?"
+            "MAI-Transcribe-2.5 request failed (404). Internet up, key and endpoint right?"
         );
     }
 
@@ -235,7 +235,7 @@ mod tests {
         let error = send(url, "test-key", b"RIFF".to_vec(), &[]).await.unwrap_err();
         assert_eq!(
             error.to_string(),
-            "MAI-Transcribe-2 returned an unreadable response. Audio saved to history."
+            "MAI-Transcribe-2.5 returned an unreadable response. Audio saved to history."
         );
     }
 }

@@ -90,13 +90,13 @@ impl CloudError {
                 "Scribe needs your ElevenLabs API key. Add it in Settings.".into()
             }
             CloudError::MissingKey(Engine::Mai) => {
-                "MAI-Transcribe-2 needs your Azure Speech key. Add it in Settings.".into()
+                "MAI-Transcribe-2.5 needs your Azure Speech key. Add it in Settings.".into()
             }
             CloudError::MissingKey(engine) => {
                 format!("{} needs your API key. Add it in Settings.", label(*engine))
             }
             CloudError::MissingEndpoint => {
-                "MAI-Transcribe-2 needs your Azure Speech endpoint. Add it in Settings.".into()
+                "MAI-Transcribe-2.5 needs your Azure Speech endpoint. Add it in Settings.".into()
             }
             CloudError::UnreadableAudio(reason) => {
                 format!("Could not read the recording: {reason}")
@@ -128,7 +128,7 @@ impl CloudError {
                 engine: Engine::Mai,
                 status,
             } => format!(
-                "MAI-Transcribe-2 request failed ({status}). Internet up, key and endpoint right?"
+                "MAI-Transcribe-2.5 request failed ({status}). Internet up, key and endpoint right?"
             ),
             CloudError::Status { engine, status } => format!(
                 "{} request failed ({status}). Internet up, key right?",
@@ -357,7 +357,7 @@ mod tests {
             [
                 "Scribe needs your ElevenLabs API key. Add it in Settings.",
                 "AssemblyAI needs your API key. Add it in Settings.",
-                "MAI-Transcribe-2 needs your Azure Speech key. Add it in Settings.",
+                "MAI-Transcribe-2.5 needs your Azure Speech key. Add it in Settings.",
                 "StepFun needs your API key. Add it in Settings.",
             ]
         );

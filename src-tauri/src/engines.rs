@@ -90,8 +90,8 @@ impl Engine {
     pub fn display_name(self) -> &'static str {
         match self {
             Engine::Whisper => "Whisper",
-            Engine::Mai => "MAI-Transcribe-2",
-            Engine::Scribe => "Scribe v2",
+            Engine::Mai => "MAI-Transcribe-2.5",
+            Engine::Scribe => "Scribe v3",
             Engine::Assembly => "Universal-3.5 Pro",
             Engine::Stepfun => "Step-Audio 3 ASR",
             Engine::Openai => "GPT Transcribe",
