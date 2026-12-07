@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0
+
+- MAI-Transcribe now uses Microsoft's newest model, MAI-Transcribe-2.5, which understands 65 languages. Your Azure key and endpoint keep working.
+- Scribe now uses ElevenLabs' newest model, Scribe v3, with fewer mistakes at the same price. Your ElevenLabs key keeps working.
+
 ## 2.1.0
 
 - New cloud engine: GPT Transcribe by OpenAI. It handles several languages in one recording and uses your dictionary. Add your OpenAI API key in Settings under Cloud.

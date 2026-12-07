@@ -25,8 +25,8 @@ Coming from version 1? See [Upgrading from version 1](#upgrading-from-version-1-
 | Engine | Where your audio goes | What you need |
 |---|---|---|
 | 🔒 **Whisper** (on this computer) | **Nowhere.** It is transcribed on your computer and works without internet. | A one-time model download in Settings (148 MB to 1.6 GB) |
-| ☁️ **MAI-Transcribe-2** | Uploaded to **Microsoft Azure** | Your own Azure Speech key and endpoint |
-| ☁️ **Scribe v2** | Uploaded to **ElevenLabs** | Your own ElevenLabs API key |
+| ☁️ **MAI-Transcribe-2.5** | Uploaded to **Microsoft Azure** | Your own Azure Speech key and endpoint |
+| ☁️ **Scribe v3** | Uploaded to **ElevenLabs** | Your own ElevenLabs API key |
 | ☁️ **Universal-3.5 Pro** | Uploaded to **AssemblyAI** | Your own AssemblyAI API key |
 | ☁️ **GPT Transcribe** | Uploaded to **OpenAI** (OpenAI does not train on API audio) | Your own OpenAI API key |
 | ☁️ **Step-Audio 3 ASR** | Uploaded to **StepFun** (servers in the US; StepFun may use recordings to improve its models) | Your own StepFun API key |
@@ -105,10 +105,10 @@ Cloud engines can be faster on older computers and handle some accents or mixed 
 
 Open **Settings** and switch to **Cloud**. Pick a provider with the round button, paste your key into the field that opens and click **Save**.
 
-- **ElevenLabs Scribe v2:** create a key at [elevenlabs.io → Developers → API keys](https://elevenlabs.io/app/developers/api-keys).
+- **ElevenLabs Scribe v3:** create a key at [elevenlabs.io → Developers → API keys](https://elevenlabs.io/app/developers/api-keys).
 - **AssemblyAI Universal-3.5 Pro:** copy your key from the [AssemblyAI dashboard](https://www.assemblyai.com/dashboard/api-keys).
 - **StepFun Step-Audio 3 ASR:** create a key on the [StepFun platform](https://platform.stepfun.ai/interface-key). It understands English, Spanish, French, Chinese, Japanese and Korean, but not German, and it does not detect the language by itself: pick yours under **Spoken language** in its row.
-- **Microsoft MAI-Transcribe-2:** in the Azure portal, create a Speech resource in a region that offers MAI-Transcribe (see [Microsoft's MAI-Transcribe guide](https://learn.microsoft.com/azure/ai-services/speech-service/mai-transcribe)). Copy **Key 1** and the **endpoint** (`https://<resource-name>.cognitiveservices.azure.com`) into Settings.
+- **Microsoft MAI-Transcribe-2.5:** in the Azure portal, create a Speech resource in a region that offers MAI-Transcribe (see [Microsoft's MAI-Transcribe guide](https://learn.microsoft.com/azure/ai-services/speech-service/mai-transcribe)). Copy **Key 1** and the **endpoint** (`https://<resource-name>.cognitiveservices.azure.com`) into Settings.
 
 A cloud request that fails because of a network hiccup or a busy server is tried up to 3 times. A wrong key is reported right away.
 
