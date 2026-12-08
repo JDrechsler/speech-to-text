@@ -14,7 +14,7 @@ const TIMEOUT: Duration = Duration::from_secs(120);
 pub async fn transcribe(request: &CloudRequest<'_>) -> Result<String, CloudError> {
     let key = secrets::read(ELEVENLABS_KEY.id).ok_or(CloudError::MissingKey(Engine::Scribe))?;
     let audio = super::read_audio(request.wav).await?;
-    send(ENDPOINT, &key, audio, &request.dictionary).await
+    send(ENDPOINT, &key, audio, &request.dictionary, &request.spoken_languages).await
 }
 
 async fn send(
@@ -22,12 +22,13 @@ async fn send(
     key: &str,
     audio: Vec<u8>,
     dictionary: &[String],
+    languages: &[String],
 ) -> Result<String, CloudError> {
     let request = super::http()
         .post(endpoint)
         .timeout(TIMEOUT)
         .header("xi-api-key", key)
-        .multipart(form(audio, dictionary));
+        .multipart(form(audio, dictionary, languages));
     let reply = super::fetch(Engine::Scribe, request).await?;
     if reply.status != 200 {
         return Err(CloudError::Status {
@@ -38,10 +39,17 @@ async fn send(
     transcript(&reply.body).ok_or(CloudError::BadResponse(Engine::Scribe))
 }
 
-fn form(audio: Vec<u8>, dictionary: &[String]) -> Form {
-    let form = Form::new()
+fn form(audio: Vec<u8>, dictionary: &[String], languages: &[String]) -> Form {
+    let mut form = Form::new()
         .part("file", super::wav_part(audio))
         .text("model_id", MODEL);
+    if let Some((main, others)) = languages.split_first() {
+        form = others
+            .iter()
+            .fold(form.text("language_code", main.clone()), |form, language| {
+                form.text("secondary_language_codes", language.clone())
+            });
+    }
     dictionary
         .iter()
         .fold(form, |form, term| form.text("keyterms", term.clone()))
@@ -63,11 +71,29 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_first_spoken_language_leads_and_the_rest_are_secondary() {
+        let server = test_server::serve(vec![(200, r#"{"text":"hola"}"#.into())]);
+        let languages = vec!["en".into(), "de".into(), "es".into()];
+        send(&server.url, "test-key", b"RIFF".to_vec(), &[], &languages).await.unwrap();
+        let body = server.received()[0].body_text();
+        assert!(body.contains("name=\"language_code\"\r\n\r\nen\r\n"));
+        assert!(body.contains("name=\"secondary_language_codes\"\r\n\r\nde\r\n"));
+        assert!(body.contains("name=\"secondary_language_codes\"\r\n\r\nes\r\n"));
+    }
+
+    #[tokio::test]
+    async fn no_spoken_languages_leaves_detection_to_scribe() {
+        let server = test_server::serve(vec![(200, r#"{"text":"hi"}"#.into())]);
+        send(&server.url, "test-key", b"RIFF".to_vec(), &[], &[]).await.unwrap();
+        assert!(!server.received()[0].body_text().contains("language_code"));
+    }
+
+    #[tokio::test]
     async fn sends_the_recording_model_and_keyterms() {
         let server = test_server::serve(vec![(200, r#"{"text":"  Hello Kubernetes \n"}"#.into())]);
         let endpoint = format!("{}/v1/speech-to-text", server.url);
 
-        let text = send(&endpoint, "test-key", b"RIFF-audio".to_vec(), &terms()).await;
+        let text = send(&endpoint, "test-key", b"RIFF-audio".to_vec(), &terms(), &[]).await;
 
         assert_eq!(text.unwrap(), "Hello Kubernetes");
         let received = server.received();
@@ -94,14 +120,14 @@ mod tests {
     #[tokio::test]
     async fn empty_dictionary_sends_no_keyterms() {
         let server = test_server::serve(vec![(200, r#"{"text":"hi"}"#.into())]);
-        send(&server.url, "test-key", b"RIFF".to_vec(), &[]).await.unwrap();
+        send(&server.url, "test-key", b"RIFF".to_vec(), &[], &[]).await.unwrap();
         assert!(!server.received()[0].body_text().contains("keyterms"));
     }
 
     #[tokio::test]
     async fn non_200_status_is_reported_with_its_code() {
         let server = test_server::serve(vec![(401, r#"{"detail":"invalid key"}"#.into())]);
-        let error = send(&server.url, "test-key", b"RIFF".to_vec(), &[]).await.unwrap_err();
+        let error = send(&server.url, "test-key", b"RIFF".to_vec(), &[], &[]).await.unwrap_err();
         assert!(matches!(error, CloudError::Status { engine: Engine::Scribe, status: 401 }));
         assert_eq!(error.to_string(), "Scribe request failed (401). Internet up, key right?");
     }
@@ -109,7 +135,7 @@ mod tests {
     #[tokio::test]
     async fn unreadable_body_is_a_bad_response() {
         let server = test_server::serve(vec![(200, "<html>oops</html>".into())]);
-        let error = send(&server.url, "test-key", b"RIFF".to_vec(), &[]).await.unwrap_err();
+        let error = send(&server.url, "test-key", b"RIFF".to_vec(), &[], &[]).await.unwrap_err();
         assert!(matches!(error, CloudError::BadResponse(Engine::Scribe)));
         assert_eq!(
             error.to_string(),

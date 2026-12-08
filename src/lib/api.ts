@@ -22,6 +22,7 @@ export interface Settings {
   whisperModel: string | null;
   whisperLanguage: string;
   stepfunLanguage: string;
+  spokenLanguages: string[];
   azureEndpoint: string | null;
   microphone: string | null;
   pauseMedia: boolean;
@@ -41,6 +42,7 @@ export interface EngineInfo {
   provider: string;
   shortName: string;
   summary: string;
+  usesSpokenLanguages: boolean;
   credentialFields: CredentialField[];
   keyHelpUrl: string | null;
   privacyPolicyUrl: string | null;
@@ -190,6 +192,7 @@ export const api = {
   setEngine: (engine: EngineId) => invoke<Settings>("set_engine", { engine }),
   setWhisperLanguage: (language: string) => invoke<Settings>("set_whisper_language", { language }),
   setStepfunLanguage: (language: string) => invoke<Settings>("set_stepfun_language", { language }),
+  setSpokenLanguages: (languages: string[]) => invoke<Settings>("set_spoken_languages", { languages }),
   setMicrophone: (microphone: string | null) => invoke<Settings>("set_microphone", { microphone }),
   setPauseMedia: (enabled: boolean) => invoke<Settings>("set_pause_media", { enabled }),
   whisperModels: () => invoke<WhisperModel[]>("whisper_models"),

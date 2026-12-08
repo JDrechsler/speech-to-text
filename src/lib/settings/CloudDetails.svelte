@@ -23,6 +23,15 @@
 </script>
 
 <span class="note">{engine.summary}</span>
+{#if engine.usesSpokenLanguages}
+  <span class="note">
+    {settings.spokenLanguages.length > 0
+      ? "Chooses only between the languages you speak."
+      : "Can be limited to the languages you speak, below."}
+  </span>
+{:else if engine.id !== "stepfun"}
+  <span class="note">Detects the language by itself. It cannot be limited to the languages you speak.</span>
+{/if}
 {#each engine.credentialFields as field (field.id)}
   <CredentialRow
     {field}

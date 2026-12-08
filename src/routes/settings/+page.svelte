@@ -26,6 +26,7 @@
   import EngineRow from "$lib/settings/EngineRow.svelte";
   import GeneralSection from "$lib/settings/GeneralSection.svelte";
   import RewriteSection from "$lib/settings/RewriteSection.svelte";
+  import SpokenLanguages from "$lib/settings/SpokenLanguages.svelte";
   import WhisperDetails from "$lib/settings/WhisperDetails.svelte";
 
   const PROFILE_SAVE_DELAY = 350;
@@ -205,6 +206,7 @@
               selected={settings.engine === engine.id}
               ready={isReady(engine.id)}
               statusText={isReady(engine.id) ? "Ready" : "Needs API key"}
+              tag={engine.usesSpokenLanguages && settings.spokenLanguages.length > 0 ? "Your languages" : null}
               bind:open={expanded[engine.id]}
               onselect={() => select(engine.id)}
             >
@@ -233,6 +235,10 @@
         {/if}
       </div>
     </section>
+
+    {#if usesCloud}
+      <SpokenLanguages {settings} {languages} engines={cloudEngines} onchange={reload} />
+    {/if}
 
     <RewriteSection
       bind:profiles

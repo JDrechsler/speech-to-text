@@ -27,6 +27,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         use_cloud,
         set_whisper_language,
         set_stepfun_language,
+        set_spoken_languages,
         set_microphone,
         set_pause_media,
         whisper_models,
@@ -116,6 +117,12 @@ fn set_whisper_language(app: AppHandle, language: String) -> Settings {
 #[tauri::command]
 fn set_stepfun_language(app: AppHandle, language: String) -> Settings {
     state::shared(&app).update_settings(|settings| settings.stepfun_language = language)
+}
+
+#[tauri::command]
+fn set_spoken_languages(app: AppHandle, languages: Vec<String>) -> Settings {
+    let languages = models::spoken_languages(&languages);
+    state::shared(&app).update_settings(|settings| settings.spoken_languages = languages)
 }
 
 #[tauri::command]

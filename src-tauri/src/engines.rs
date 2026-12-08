@@ -68,6 +68,7 @@ pub struct EngineInfo {
     pub provider: &'static str,
     pub short_name: &'static str,
     pub summary: &'static str,
+    pub uses_spoken_languages: bool,
     pub credential_fields: &'static [CredentialField],
     pub key_help_url: Option<&'static str>,
     pub privacy_policy_url: Option<&'static str>,
@@ -154,6 +155,10 @@ impl Engine {
         }
     }
 
+    pub fn uses_spoken_languages(self) -> bool {
+        matches!(self, Engine::Scribe | Engine::Assembly | Engine::Openai)
+    }
+
     pub fn credential_fields(self) -> &'static [CredentialField] {
         match self {
             Engine::Whisper => &[],
@@ -190,8 +195,8 @@ impl Engine {
     pub fn history_label(self, whisper_model_id: &str) -> String {
         match self {
             Engine::Whisper => format!("whisper-{whisper_model_id}"),
-            Engine::Mai => "mai-transcribe-2".into(),
-            Engine::Scribe => "scribe-v2".into(),
+            Engine::Mai => "mai-transcribe-2.5".into(),
+            Engine::Scribe => "scribe-v3".into(),
             Engine::Assembly => "assemblyai-universal-3.5-pro".into(),
             Engine::Stepfun => "stepfun-stepaudio-3-asr-max".into(),
             Engine::Openai => "openai-gpt-transcribe".into(),
@@ -206,6 +211,7 @@ impl Engine {
             provider: self.provider(),
             short_name: self.short_name(),
             summary: self.summary(),
+            uses_spoken_languages: self.uses_spoken_languages(),
             credential_fields: self.credential_fields(),
             key_help_url: self.key_help_url(),
             privacy_policy_url: self.privacy_policy_url(),
@@ -217,4 +223,15 @@ pub fn all_credential_fields() -> impl Iterator<Item = CredentialField> {
     Engine::ALL
         .into_iter()
         .flat_map(|engine| engine.credential_fields().iter().copied())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_engines_that_take_a_language_list_use_spoken_languages() {
+        let users: Vec<Engine> = Engine::ALL.into_iter().filter(|engine| engine.uses_spoken_languages()).collect();
+        assert_eq!(users, vec![Engine::Scribe, Engine::Assembly, Engine::Openai]);
+    }
 }

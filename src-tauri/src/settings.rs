@@ -13,6 +13,7 @@ pub struct Settings {
     pub whisper_model: Option<String>,
     pub whisper_language: String,
     pub stepfun_language: String,
+    pub spoken_languages: Vec<String>,
     pub azure_endpoint: Option<String>,
     pub microphone: Option<String>,
     pub pause_media: bool,
@@ -27,6 +28,7 @@ impl Default for Settings {
             whisper_model: None,
             whisper_language: "auto".into(),
             stepfun_language: "en".into(),
+            spoken_languages: Vec::new(),
             azure_endpoint: None,
             microphone: None,
             pause_media: true,
@@ -78,6 +80,7 @@ fn imported_from_mac_app() -> Option<Settings> {
         whisper_model: text("whisperModel"),
         whisper_language: text("whisperLanguage").unwrap_or(defaults.whisper_language),
         stepfun_language: text("stepFunLanguage").unwrap_or(defaults.stepfun_language),
+        spoken_languages: Vec::new(),
         azure_endpoint: text("AZURE_SPEECH_ENDPOINT"),
         microphone: None,
         pause_media: values

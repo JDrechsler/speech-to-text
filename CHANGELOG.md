@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+
+- New setting: Languages you speak. Pick the languages you dictate in, and Scribe, Universal-3.5 Pro and GPT Transcribe only choose between them, so your speech is less often mistaken for a similar language. MAI-Transcribe-2.5 cannot be limited this way and keeps detecting the language by itself.
+- Engines that use your languages are marked in Settings.
+- History now shows MAI-Transcribe-2.5 and Scribe v3 as the engine of new recordings, instead of the previous model names.
+
 ## 2.2.0
 
 - MAI-Transcribe now uses Microsoft's newest model, MAI-Transcribe-2.5, which understands 65 languages. Your Azure key and endpoint keep working.
