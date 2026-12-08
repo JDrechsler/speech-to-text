@@ -270,6 +270,7 @@ pub async fn transcribe_file(
         dictionary: dictionary::terms(),
         azure_endpoint: settings.azure_endpoint.clone(),
         stepfun_language: settings.stepfun_language.clone(),
+        spoken_languages: settings.spoken_languages.clone(),
     };
     let attempts = Arc::new(AtomicU32::new(0));
     let counter = attempts.clone();

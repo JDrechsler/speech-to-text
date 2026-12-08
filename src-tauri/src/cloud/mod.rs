@@ -22,6 +22,7 @@ pub struct CloudRequest<'a> {
     pub dictionary: Vec<String>,
     pub azure_endpoint: Option<String>,
     pub stepfun_language: String,
+    pub spoken_languages: Vec<String>,
 }
 
 #[derive(Debug)]
@@ -328,6 +329,7 @@ mod tests {
             dictionary: Vec::new(),
             azure_endpoint: None,
             stepfun_language: "en".into(),
+            spoken_languages: Vec::new(),
         }
     }
 

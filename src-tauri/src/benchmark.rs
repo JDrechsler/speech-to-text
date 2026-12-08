@@ -35,6 +35,7 @@ impl Engines {
                     dictionary: if self.without_dictionary.contains(&engine) { Vec::new() } else { self.dictionary.clone() },
                     azure_endpoint: self.settings.azure_endpoint.clone(),
                     stepfun_language: self.settings.stepfun_language.clone(),
+                    spoken_languages: self.settings.spoken_languages.clone(),
                 };
                 self.runtime.block_on(cloud::transcribe(&request, |_| {})).map_err(|error| error.to_string())
             }

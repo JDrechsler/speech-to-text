@@ -10,6 +10,7 @@
     statusText,
     ready,
     showsSelector = true,
+    tag = null,
     open = $bindable(),
     onselect,
     children,
@@ -19,6 +20,7 @@
     statusText: string;
     ready: boolean;
     showsSelector?: boolean;
+    tag?: string | null;
     open?: boolean;
     onselect?: () => void;
     children: Snippet;
@@ -43,6 +45,7 @@
         <span class="provider">{engine.provider}</span>
       {/if}
       <PrivacyBadge isLocal={engine.isLocal} text={engine.isLocal ? "Offline" : "Uploads audio"} />
+      {#if tag}<span class="tag">{tag}</span>{/if}
       <span class="spacer"></span>
       <span class="status" class:attention={!ready && selected}>
         {#if ready}<span class="check">✓</span>{/if}
@@ -87,6 +90,15 @@
   }
   .provider {
     color: var(--secondary);
+  }
+  .tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--accent);
+    background: var(--accent-soft);
   }
   .status {
     color: var(--secondary);

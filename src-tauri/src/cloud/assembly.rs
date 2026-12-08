@@ -24,7 +24,7 @@ pub async fn transcribe(request: &CloudRequest<'_>) -> Result<String, CloudError
         key: &key,
         poll_delay,
     };
-    api.transcribe(audio, &request.dictionary).await
+    api.transcribe(audio, &request.dictionary, &request.spoken_languages).await
 }
 
 fn poll_delay(poll: usize) -> Duration {
@@ -46,9 +46,10 @@ impl Api<'_> {
         &self,
         audio: Vec<u8>,
         dictionary: &[String],
+        languages: &[String],
     ) -> Result<String, CloudError> {
         let audio_url = self.upload(audio).await?;
-        let job_id = self.create(&audio_url, dictionary).await?;
+        let job_id = self.create(&audio_url, dictionary, languages).await?;
         self.poll(&job_id).await
     }
 
@@ -62,12 +63,17 @@ impl Api<'_> {
         string_field(&reply, "upload_url", "upload")
     }
 
-    async fn create(&self, audio_url: &str, dictionary: &[String]) -> Result<String, CloudError> {
+    async fn create(
+        &self,
+        audio_url: &str,
+        dictionary: &[String],
+        languages: &[String],
+    ) -> Result<String, CloudError> {
         let request = super::http()
             .post(format!("{}/transcript", self.base_url))
             .timeout(REQUEST_TIMEOUT)
             .header("authorization", self.key)
-            .json(&job_body(audio_url, dictionary));
+            .json(&job_body(audio_url, dictionary, languages));
         let reply = super::fetch(Engine::Assembly, request).await?;
         string_field(&reply, "id", "create")
     }
@@ -109,12 +115,16 @@ fn string_field(reply: &Reply, field: &str, step: &'static str) -> Result<String
         .ok_or(CloudError::AssemblyStep { step, status: None })
 }
 
-fn job_body(audio_url: &str, dictionary: &[String]) -> Value {
+fn job_body(audio_url: &str, dictionary: &[String], languages: &[String]) -> Value {
     let mut body = json!({
         "audio_url": audio_url,
         "speech_models": [SPEECH_MODEL],
-        "language_detection": true,
     });
+    if languages.is_empty() {
+        body["language_detection"] = json!(true);
+    } else {
+        body["language_codes"] = json!(languages);
+    }
     let terms: Vec<&String> = dictionary.iter().take(MAX_KEYTERMS).collect();
     if !terms.is_empty() {
         body["keyterms_prompt"] = json!(terms);
@@ -176,7 +186,7 @@ mod tests {
             r#"{"status":"completed","text":"  Hallo Welt, hello world. "}"#,
         ]));
 
-        let text = api(&server.url).transcribe(b"RIFF-audio".to_vec(), &["Tauri".into()]).await;
+        let text = api(&server.url).transcribe(b"RIFF-audio".to_vec(), &["Tauri".into()], &[]).await;
 
         assert_eq!(text.unwrap(), "Hallo Welt, hello world.");
         let received = server.received();
@@ -198,13 +208,13 @@ mod tests {
         assert_eq!(received[0].body, b"RIFF-audio");
         assert_eq!(received[1].header("content-type"), Some("application/json"));
         let job: Value = serde_json::from_slice(&received[1].body).unwrap();
-        assert_eq!(job, job_body("https://cdn.assemblyai.com/upload/abc", &["Tauri".into()]));
+        assert_eq!(job, job_body("https://cdn.assemblyai.com/upload/abc", &["Tauri".into()], &[]));
     }
 
     #[test]
     fn job_body_asks_for_universal_with_language_detection() {
         assert_eq!(
-            job_body("https://cdn/a", &[]),
+            job_body("https://cdn/a", &[], &[]),
             json!({
                 "audio_url": "https://cdn/a",
                 "speech_models": ["universal-3-5-pro"],
@@ -214,9 +224,16 @@ mod tests {
     }
 
     #[test]
+    fn spoken_languages_replace_open_detection() {
+        let body = job_body("https://cdn/a", &[], &["en".into(), "es".into()]);
+        assert_eq!(body["language_codes"], json!(["en", "es"]));
+        assert!(body.get("language_detection").is_none());
+    }
+
+    #[test]
     fn keyterms_are_capped_at_one_hundred() {
         let dictionary: Vec<String> = (0..120).map(|index| format!("term{index}")).collect();
-        let body = job_body("https://cdn/a", &dictionary);
+        let body = job_body("https://cdn/a", &dictionary, &[]);
         assert_eq!(body["keyterms_prompt"], json!(dictionary[..100].to_vec()));
     }
 
@@ -248,14 +265,14 @@ mod tests {
     async fn failed_job_reports_assemblys_message() {
         let failed = r#"{"status":"error","error":"Audio duration is too short."}"#;
         let server = test_server::serve(job_replies(&[failed]));
-        let error = api(&server.url).transcribe(b"RIFF".to_vec(), &[]).await.unwrap_err();
+        let error = api(&server.url).transcribe(b"RIFF".to_vec(), &[], &[]).await.unwrap_err();
         assert_eq!(error.to_string(), "AssemblyAI error: Audio duration is too short.");
     }
 
     #[tokio::test]
     async fn rejected_upload_names_the_step_and_keeps_the_status() {
         let server = test_server::serve(vec![(401, r#"{"error":"Invalid API key"}"#.into())]);
-        let error = api(&server.url).transcribe(b"RIFF".to_vec(), &[]).await.unwrap_err();
+        let error = api(&server.url).transcribe(b"RIFF".to_vec(), &[], &[]).await.unwrap_err();
         assert!(matches!(error, CloudError::AssemblyStep { step: "upload", status: Some(401) }));
         assert_eq!(error.to_string(), "AssemblyAI upload failed. Internet up, key right?");
     }
@@ -265,7 +282,7 @@ mod tests {
         let mut replies = job_replies(&[]);
         replies[1] = (200, "{}".into());
         let server = test_server::serve(replies);
-        let error = api(&server.url).transcribe(b"RIFF".to_vec(), &[]).await.unwrap_err();
+        let error = api(&server.url).transcribe(b"RIFF".to_vec(), &[], &[]).await.unwrap_err();
         assert!(matches!(error, CloudError::AssemblyStep { step: "create", status: None }));
         assert_eq!(error.to_string(), "AssemblyAI create failed. Internet up, key right?");
     }
@@ -274,7 +291,7 @@ mod tests {
     async fn gives_up_after_one_hundred_twenty_polls() {
         let pending = [r#"{"status":"processing"}"#; MAX_POLLS];
         let server = test_server::serve(job_replies(&pending));
-        let error = api(&server.url).transcribe(b"RIFF".to_vec(), &[]).await.unwrap_err();
+        let error = api(&server.url).transcribe(b"RIFF".to_vec(), &[], &[]).await.unwrap_err();
         assert!(matches!(error, CloudError::TimedOut(Engine::Assembly)));
         assert_eq!(error.to_string(), "AssemblyAI timed out. Audio saved to history.");
         assert_eq!(server.received().len(), 2 + MAX_POLLS);

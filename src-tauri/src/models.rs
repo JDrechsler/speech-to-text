@@ -67,6 +67,15 @@ pub const LANGUAGES: [(&str, &str); 13] = [
     ("zh", "Chinese"),
 ];
 
+pub fn spoken_languages(chosen: &[String]) -> Vec<String> {
+    LANGUAGES
+        .iter()
+        .map(|&(code, _)| code)
+        .filter(|&code| code != "auto" && chosen.iter().any(|picked| picked == code))
+        .map(String::from)
+        .collect()
+}
+
 impl WhisperModel {
     pub fn path(&self) -> PathBuf {
         paths::models_dir().join(format!("ggml-{}.bin", self.id))
@@ -177,4 +186,16 @@ async fn fetch(
 
 pub fn delete(model: &WhisperModel) -> Result<(), String> {
     std::fs::remove_file(model.path()).map_err(|error| error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spoken_languages_keep_known_codes_in_catalog_order() {
+        let picked = vec!["es".to_string(), "auto".into(), "xx".into(), "en".into(), "de".into(), "es".into()];
+        assert_eq!(spoken_languages(&picked), vec!["en", "de", "es"]);
+        assert!(spoken_languages(&[]).is_empty());
+    }
 }
