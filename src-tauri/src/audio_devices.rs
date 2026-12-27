@@ -5,16 +5,21 @@ use core_foundation::base::TCFType;
 use core_foundation::string::{CFString, CFStringRef};
 use coreaudio_sys::{
     AudioObjectGetPropertyData, AudioObjectGetPropertyDataSize, AudioObjectID, AudioObjectPropertyAddress,
-    kAudioDevicePropertyStreams, kAudioHardwarePropertyDevices, kAudioObjectPropertyElementMain,
-    kAudioObjectPropertyName, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyScopeInput,
-    kAudioObjectSystemObject,
+    kAudioDevicePropertyStreams, kAudioDevicePropertyTransportType, kAudioDeviceTransportTypeBuiltIn,
+    kAudioHardwarePropertyDevices, kAudioObjectPropertyElementMain, kAudioObjectPropertyName,
+    kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyScopeInput, kAudioObjectSystemObject,
 };
 
-pub fn input_device_names() -> Vec<String> {
+use crate::audio::InputDevice;
+
+pub fn input_devices() -> Vec<InputDevice> {
     device_ids()
         .into_iter()
         .filter(|&device| has_input_streams(device))
-        .filter_map(name)
+        .filter_map(|device| {
+            let name = name(device)?;
+            Some(InputDevice { is_built_in: is_built_in(device), name })
+        })
         .collect()
 }
 
@@ -49,6 +54,16 @@ fn has_input_streams(device: AudioObjectID) -> bool {
         .is_some_and(|size| size > 0)
 }
 
+fn is_built_in(device: AudioObjectID) -> bool {
+    let address = address(kAudioDevicePropertyTransportType, kAudioObjectPropertyScopeGlobal);
+    let mut transport = 0u32;
+    let mut size = size_of::<u32>() as u32;
+    let status = unsafe {
+        AudioObjectGetPropertyData(device, &address, 0, null(), &mut size, (&raw mut transport).cast())
+    };
+    status == 0 && transport == kAudioDeviceTransportTypeBuiltIn
+}
+
 fn name(device: AudioObjectID) -> Option<String> {
     let address = address(kAudioObjectPropertyName, kAudioObjectPropertyScopeGlobal);
     let mut name: CFStringRef = std::ptr::null();
@@ -68,7 +83,7 @@ mod tests {
 
     #[test]
     fn lists_input_devices_without_opening_them() {
-        let names = input_device_names();
-        assert!(names.iter().all(|name| !name.is_empty()));
+        let devices = input_devices();
+        assert!(devices.iter().all(|device| !device.name.is_empty()));
     }
 }

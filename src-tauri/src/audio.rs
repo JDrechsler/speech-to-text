@@ -54,23 +54,21 @@ impl Recorder {
     }
 }
 
-pub fn input_devices() -> Vec<InputDevice> {
-    input_device_names()
-        .into_iter()
-        .map(|name| InputDevice { is_built_in: is_built_in(&name), name })
-        .collect()
-}
-
 #[cfg(target_os = "macos")]
-fn input_device_names() -> Vec<String> {
-    crate::audio_devices::input_device_names()
+pub fn input_devices() -> Vec<InputDevice> {
+    crate::audio_devices::input_devices()
 }
 
 #[cfg(not(target_os = "macos"))]
-fn input_device_names() -> Vec<String> {
+pub fn input_devices() -> Vec<InputDevice> {
     cpal::default_host()
         .input_devices()
-        .map(|devices| devices.filter_map(|device| device_name(&device)).collect())
+        .map(|devices| {
+            devices
+                .filter_map(|device| device_name(&device))
+                .map(|name| InputDevice { is_built_in: is_built_in_name(&name), name })
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -82,8 +80,19 @@ fn device_name(device: &Device) -> Option<String> {
     device.description().ok().map(|description| description.name().to_string())
 }
 
-fn is_built_in(name: &str) -> bool {
+#[cfg(not(target_os = "macos"))]
+fn is_built_in_name(name: &str) -> bool {
     name.contains("Built-in") || (name.starts_with("MacBook") && name.ends_with("Microphone"))
+}
+
+pub fn preferred_device_name<'a>(devices: &'a [InputDevice], wanted: &str) -> Option<&'a str> {
+    if wanted == SYSTEM_DEFAULT {
+        return None;
+    }
+    devices
+        .iter()
+        .find(|device| if wanted == "builtin" { device.is_built_in } else { device.name == wanted })
+        .map(|device| device.name.as_str())
 }
 
 pub fn resolve_device(preference: Option<&str>) -> Option<Device> {
@@ -92,12 +101,17 @@ pub fn resolve_device(preference: Option<&str>) -> Option<Device> {
 }
 
 pub fn resolved_device_name(preference: Option<&str>) -> Option<String> {
-    resolve_device(preference).and_then(|device| device_name(&device))
+    let wanted = preference.unwrap_or(if cfg!(target_os = "macos") { "builtin" } else { SYSTEM_DEFAULT });
+    let devices = input_devices();
+    preferred_device_name(&devices, wanted)
+        .map(String::from)
+        .or_else(default_device_name)
 }
 
 pub fn unavailable_preference_notice(preference: Option<&str>) -> Option<String> {
     let wanted = preference.filter(|wanted| *wanted != SYSTEM_DEFAULT)?;
-    if find_preferred(wanted).is_some() {
+    let devices = input_devices();
+    if preferred_device_name(&devices, wanted).is_some() {
         return None;
     }
     let fallback = default_device_name().unwrap_or_else(|| "system default".into());
@@ -105,16 +119,15 @@ pub fn unavailable_preference_notice(preference: Option<&str>) -> Option<String>
 }
 
 fn find_preferred(wanted: &str) -> Option<Device> {
-    if wanted == SYSTEM_DEFAULT {
-        return None;
-    }
-    let name = input_device_names()
-        .into_iter()
-        .find(|name| if wanted == "builtin" { is_built_in(name) } else { name == wanted })?;
+    let devices = input_devices();
+    let name = preferred_device_name(&devices, wanted)?;
     cpal::default_host()
         .devices()
         .ok()?
-        .find(|device| device_name(device).is_some_and(|candidate| candidate == name))
+        .find(|device| {
+            device_name(device).is_some_and(|candidate| candidate == name)
+                && device.default_input_config().is_ok()
+        })
 }
 
 fn record(
@@ -337,5 +350,16 @@ mod tests {
         let mut meter = LevelMeter::default();
         meter.feed(&vec![0.1; 16_000], &|level| levels.borrow_mut().push(level));
         assert_eq!(levels.borrow().len(), 20);
+    }
+
+    #[test]
+    fn builtin_preference_matches_transport_flag_regardless_of_locale() {
+        let devices = vec![
+            InputDevice { name: "AirPods Pro".into(), is_built_in: false },
+            InputDevice { name: "MacBook Pro-Mikrofon".into(), is_built_in: true },
+        ];
+        assert_eq!(preferred_device_name(&devices, "builtin"), Some("MacBook Pro-Mikrofon"));
+        assert_eq!(preferred_device_name(&devices, "AirPods Pro"), Some("AirPods Pro"));
+        assert_eq!(preferred_device_name(&devices, SYSTEM_DEFAULT), None);
     }
 }
