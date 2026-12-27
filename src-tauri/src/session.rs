@@ -36,6 +36,7 @@ pub fn toggle(app: &AppHandle) {
             if !state.begin_finishing() {
                 return;
             }
+            crate::sync_cancel_shortcut(app);
             state::set_status(app, "Finalizing…");
             tray::refresh(app);
             let app = app.clone();
@@ -97,6 +98,7 @@ fn start(app: &AppHandle, state: &Shared) {
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
     *state.active_profile.lock().unwrap() = Some(profile);
     *state.phase.lock().unwrap() = Phase::Recording;
+    crate::sync_cancel_shortcut(app);
     *state.status.lock().unwrap() =
         audio::unavailable_preference_notice(settings.microphone.as_deref()).unwrap_or_default();
     tray::refresh(app);
@@ -323,6 +325,7 @@ fn save_entry(
 fn become_idle(app: &AppHandle) {
     let state = state::shared(app);
     *state.phase.lock().unwrap() = Phase::Idle;
+    crate::sync_cancel_shortcut(app);
     *state.active_profile.lock().unwrap() = None;
     state.status.lock().unwrap().clear();
     tray::refresh(app);

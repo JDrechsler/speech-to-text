@@ -64,12 +64,26 @@ fn on_command_line(app: &AppHandle, args: &[String]) {
 }
 
 fn register_shortcuts(app: &AppHandle) {
-    let shortcuts = app.global_shortcut();
-    for shortcut in [toggle_shortcut(), cancel_shortcut()] {
-        if let Err(error) = shortcuts.register(shortcut) {
-            eprintln!("could not register {shortcut:?}: {error}");
-        }
+    let shortcut = toggle_shortcut();
+    if let Err(error) = app.global_shortcut().register(shortcut) {
+        eprintln!("could not register {shortcut:?}: {error}");
     }
+}
+
+pub(crate) fn sync_cancel_shortcut(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let recording = state::shared(&handle).phase() == state::Phase::Recording;
+        let shortcuts = handle.global_shortcut();
+        let cancel = cancel_shortcut();
+        if recording && !shortcuts.is_registered(cancel) {
+            if let Err(error) = shortcuts.register(cancel) {
+                eprintln!("could not register {cancel:?}: {error}");
+            }
+        } else if !recording && shortcuts.is_registered(cancel) {
+            let _ = shortcuts.unregister(cancel);
+        }
+    });
 }
 
 fn start_hourly_cleanup() {
