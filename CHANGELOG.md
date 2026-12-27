@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.1
+
+- Recording starts immediately when you press ⌥Space instead of waiting for media playback to check and pause, so your first words are no longer cut off.
+- ⌥Esc is now only captured while you are recording, so it keeps working normally in other Mac apps the rest of the time.
+- Fixed built-in microphone detection on non-English macOS systems and non-MacBook Macs, and fixed microphone selection when an audio device shares its name between input and output.
+- Fixed rapid double-presses of ⌥Space cancelling or overlapping a transcription in progress.
+- Made the menu bar, Settings, History playback and cancelling a recording more responsive by avoiding unnecessary work on the main thread.
+- Repeat offline Whisper dictations are faster and use less memory turnover by reusing the loaded transcription state until the idle unload timer runs out.
+
 ## 2.3.0
 
 - New setting: Languages you speak. Pick the languages you dictate in, and Scribe, Universal-3.5 Pro and GPT Transcribe only choose between them, so your speech is less often mistaken for a similar language. MAI-Transcribe-2.5 cannot be limited this way and keeps detecting the language by itself.
