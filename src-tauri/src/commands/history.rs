@@ -19,8 +19,9 @@ pub fn delete_history_entry(id: String) {
 }
 
 #[tauri::command]
-pub fn recording_audio(id: String) -> Result<Response, String> {
-    std::fs::read(history::audio_path(&id))
+pub async fn recording_audio(id: String) -> Result<Response, String> {
+    tokio::fs::read(history::audio_path(&id))
+        .await
         .map(Response::new)
         .map_err(|_| "This recording is no longer on disk.".to_string())
 }

@@ -100,14 +100,6 @@ pub fn resolve_device(preference: Option<&str>) -> Option<Device> {
     find_preferred(wanted).or_else(|| cpal::default_host().default_input_device())
 }
 
-pub fn resolved_device_name(preference: Option<&str>) -> Option<String> {
-    let wanted = preference.unwrap_or(if cfg!(target_os = "macos") { "builtin" } else { SYSTEM_DEFAULT });
-    let devices = input_devices();
-    preferred_device_name(&devices, wanted)
-        .map(String::from)
-        .or_else(default_device_name)
-}
-
 pub fn unavailable_preference_notice(preference: Option<&str>) -> Option<String> {
     let wanted = preference.filter(|wanted| *wanted != SYSTEM_DEFAULT)?;
     let devices = input_devices();

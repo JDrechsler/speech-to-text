@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::fs;
-use std::sync::OnceLock;
+use std::io::ErrorKind;
+use std::sync::{Mutex, OnceLock};
 
 use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce};
@@ -26,8 +27,15 @@ struct SealedFile {
     sealed: String,
 }
 
+fn cache() -> &'static Mutex<Option<BTreeMap<String, String>>> {
+    static CACHE: OnceLock<Mutex<Option<BTreeMap<String, String>>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(None))
+}
+
 pub fn read(name: &str) -> Option<String> {
-    load_all().remove(name).filter(|value| !value.is_empty())
+    let mut guard = cache().lock().unwrap();
+    let all = load_cached(&mut guard).ok()?;
+    all.get(name).filter(|value| !value.is_empty()).cloned()
 }
 
 pub fn contains(name: &str) -> bool {
@@ -35,17 +43,23 @@ pub fn contains(name: &str) -> bool {
 }
 
 pub fn save(name: &str, value: &str) -> Result<(), String> {
-    let mut all = load_all();
-    all.insert(name.to_string(), value.to_string());
-    write(&all)
+    let mut guard = cache().lock().unwrap();
+    let mut updated = load_cached(&mut guard)?.clone();
+    updated.insert(name.to_string(), value.to_string());
+    write(&updated)?;
+    *guard = Some(updated);
+    Ok(())
 }
 
 pub fn delete(name: &str) -> Result<(), String> {
-    let mut all = load_all();
-    if all.remove(name).is_none() {
+    let mut guard = cache().lock().unwrap();
+    let mut updated = load_cached(&mut guard)?.clone();
+    if updated.remove(name).is_none() {
         return Ok(());
     }
-    write(&all)
+    write(&updated)?;
+    *guard = Some(updated);
+    Ok(())
 }
 
 #[cfg(target_os = "macos")]
@@ -100,11 +114,25 @@ pub fn opened(data: &[u8], machine_id: &str) -> Option<BTreeMap<String, String>>
     serde_json::from_slice(&plain).ok()
 }
 
-fn load_all() -> BTreeMap<String, String> {
-    let Ok(data) = fs::read(paths::keys_file()) else {
-        return BTreeMap::new();
-    };
-    machine_id().and_then(|machine_id| opened(&data, machine_id)).unwrap_or_default()
+fn load_cached(slot: &mut Option<BTreeMap<String, String>>) -> Result<&BTreeMap<String, String>, String> {
+    if slot.is_none() {
+        let loaded = load_from_disk()?;
+        *slot = Some(loaded);
+    }
+    Ok(slot.as_ref().expect("cache was just populated"))
+}
+
+fn load_from_disk() -> Result<BTreeMap<String, String>, String> {
+    match fs::read(paths::keys_file()) {
+        Ok(data) => open_bytes(&data, machine_id()),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(BTreeMap::new()),
+        Err(error) => Err(format!("Could not read saved API keys: {error}")),
+    }
+}
+
+fn open_bytes(data: &[u8], machine_id: Option<&str>) -> Result<BTreeMap<String, String>, String> {
+    let machine_id = machine_id.ok_or("Could not read this computer's ID")?;
+    opened(data, machine_id).ok_or_else(|| "Could not decrypt saved API keys".into())
 }
 
 fn write(values: &BTreeMap<String, String>) -> Result<(), String> {
@@ -115,19 +143,29 @@ fn write(values: &BTreeMap<String, String>) -> Result<(), String> {
         fs::create_dir_all(parent).map_err(|error| error.to_string())?;
     }
     let temporary = path.with_extension("enc.tmp");
-    fs::write(&temporary, data).map_err(|error| error.to_string())?;
-    restrict_to_owner(&temporary);
+    write_restricted(&temporary, &data)?;
     fs::rename(&temporary, &path).map_err(|error| error.to_string())
 }
 
 #[cfg(unix)]
-fn restrict_to_owner(path: &std::path::Path) {
-    use std::os::unix::fs::PermissionsExt;
-    let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
+fn write_restricted(path: &std::path::Path, data: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(path)
+        .map_err(|error| error.to_string())?;
+    file.write_all(data).map_err(|error| error.to_string())
 }
 
 #[cfg(not(unix))]
-fn restrict_to_owner(_path: &std::path::Path) {}
+fn write_restricted(path: &std::path::Path, data: &[u8]) -> Result<(), String> {
+    fs::write(path, data).map_err(|error| error.to_string())
+}
 
 fn derived_key(machine_id: &str, salt: &[u8]) -> [u8; 32] {
     let mut key = [0u8; 32];
@@ -155,5 +193,11 @@ mod tests {
         assert_eq!(opened(&data, "machine-a"), Some(keys));
         assert_eq!(opened(&data, "machine-b"), None);
         assert!(!String::from_utf8_lossy(&data).contains("sk-test"));
+    }
+
+    #[test]
+    fn unreadable_key_file_returns_an_error_instead_of_an_empty_map() {
+        assert!(open_bytes(b"corrupt", Some("machine-a")).is_err());
+        assert!(open_bytes(b"{}", None).is_err());
     }
 }

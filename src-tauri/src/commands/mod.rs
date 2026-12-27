@@ -175,11 +175,13 @@ fn whisper_languages() -> Vec<Language> {
 fn select_whisper_model(app: AppHandle, id: String) -> Result<Settings, String> {
     models::find(&id).ok_or("Unknown model")?;
     let state = state::shared(&app);
-    state.whisper.unload();
-    Ok(state.update_settings(|settings| {
+    let updated = state.update_settings(|settings| {
         settings.whisper_model = Some(id);
         settings.engine = Engine::Whisper;
-    }))
+    });
+    let unload_state = state.clone();
+    std::thread::spawn(move || unload_state.whisper.unload());
+    Ok(updated)
 }
 
 #[derive(Clone, Serialize)]
@@ -225,13 +227,17 @@ fn cancel_whisper_download(app: AppHandle, id: String) {
 }
 
 #[tauri::command]
-fn delete_whisper_model(app: AppHandle, id: String) -> Result<(), String> {
+async fn delete_whisper_model(app: AppHandle, id: String) -> Result<(), String> {
     let model = models::find(&id).ok_or("Unknown model")?;
     let state = state::shared(&app);
-    if state.whisper_model().id == model.id {
-        state.whisper.unload();
-    }
-    models::delete(model)
+    tauri::async_runtime::spawn_blocking(move || {
+        if state.whisper_model().id == model.id {
+            state.whisper.unload();
+        }
+        models::delete(model)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]

@@ -48,19 +48,26 @@ pub fn toggle(app: &AppHandle) {
 
 pub fn cancel(app: &AppHandle) {
     let state = state::shared(app);
-    if state.phase() != Phase::Recording {
-        return;
+    {
+        let mut phase = state.phase.lock().unwrap();
+        if *phase != Phase::Recording {
+            return;
+        }
+        *phase = Phase::Idle;
     }
     let recorder = state.recorder.lock().unwrap().take();
-    if let Some(recorder) = recorder {
-        let path = recorder.path.clone();
-        let duration = recorder.stop().unwrap_or(0.0);
-        save_entry(&path, "", None, None, "cancelled", duration);
-        let _ = app.emit("history-changed", ());
-    }
     media::resume(&state.media);
     windows::hide_overlay(app);
     become_idle(app);
+    if let Some(recorder) = recorder {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            let path = recorder.path.clone();
+            let duration = recorder.stop().unwrap_or(0.0);
+            save_entry(&path, "", None, None, "cancelled", duration);
+            let _ = app.emit("history-changed", ());
+        });
+    }
 }
 
 pub fn resolve_profile(default_engine: Engine) -> ActiveProfile {

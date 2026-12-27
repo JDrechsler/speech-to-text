@@ -1,3 +1,5 @@
+use std::sync::OnceLock;
+
 use tauri::AppHandle;
 use tauri::image::Image;
 use tauri::menu::MenuEvent;
@@ -66,9 +68,19 @@ impl Entry {
     }
 }
 
+fn tray_icon(recording: bool) -> Option<Image<'static>> {
+    static IDLE: OnceLock<Option<Image<'static>>> = OnceLock::new();
+    static RECORDING: OnceLock<Option<Image<'static>>> = OnceLock::new();
+    let slot = if recording { &RECORDING } else { &IDLE };
+    let bytes = if recording { RECORDING_ICON } else { IDLE_ICON };
+    slot.get_or_init(|| Image::from_bytes(bytes).ok().map(Image::to_owned))
+        .clone()
+}
+
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
+    let icon = tray_icon(false).ok_or_else(|| tauri::Error::AssetNotFound("tray-idle.png".into()))?;
     TrayIconBuilder::with_id(TRAY_ID)
-        .icon(Image::from_bytes(IDLE_ICON)?)
+        .icon(icon)
         .icon_as_template(true)
         .tooltip("Speech to Text")
         .show_menu_on_left_click(true)
@@ -86,8 +98,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
 pub fn refresh(app: &AppHandle) {
     let recording = state::shared(app).phase() == Phase::Recording;
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
-        let icon = if recording { RECORDING_ICON } else { IDLE_ICON };
-        if let Ok(image) = Image::from_bytes(icon) {
+        if let Some(image) = tray_icon(recording) {
             let _ = tray.set_icon(Some(image));
             let _ = tray.set_icon_as_template(!recording);
         }
@@ -170,8 +181,10 @@ fn engine_menu(state: &Shared) -> Entry {
 fn microphone_menu(settings: &Settings) -> Entry {
     let default_preference = if cfg!(target_os = "macos") { BUILT_IN } else { audio::SYSTEM_DEFAULT };
     let wanted = settings.microphone.clone().unwrap_or_else(|| default_preference.into());
+    let devices = audio::input_devices();
     let system_default = audio::default_device_name();
-    let in_use = audio::resolved_device_name(Some(&wanted)).or_else(|| system_default.clone());
+    let preferred = audio::preferred_device_name(&devices, &wanted);
+    let in_use = preferred.or(system_default.as_deref());
 
     let default_title = match &system_default {
         Some(name) => format!("System Default ({name})"),
@@ -179,7 +192,7 @@ fn microphone_menu(settings: &Settings) -> Entry {
     };
     let default_id = format!("{MICROPHONE_PREFIX}{}", audio::SYSTEM_DEFAULT);
     let mut entries = vec![Entry::check(default_id, default_title, wanted == audio::SYSTEM_DEFAULT), Entry::Separator];
-    for device in audio::input_devices() {
+    for device in &devices {
         let preferred_built_in = cfg!(target_os = "macos") && device.is_built_in;
         let (value, title) = if preferred_built_in {
             (BUILT_IN.to_string(), format!("{} (preferred)", device.name))
@@ -189,11 +202,11 @@ fn microphone_menu(settings: &Settings) -> Entry {
         let checked = wanted == value;
         entries.push(Entry::check(format!("{MICROPHONE_PREFIX}{value}"), title, checked));
     }
-    if audio::unavailable_preference_notice(Some(&wanted)).is_some() {
+    if wanted != audio::SYSTEM_DEFAULT && preferred.is_none() {
         entries.push(Entry::Separator);
         entries.push(Entry::Note("Preferred microphone not connected, using system default".into()));
     }
-    Entry::Submenu { title: format!("Microphone: {}", in_use.as_deref().unwrap_or("none")), entries }
+    Entry::Submenu { title: format!("Microphone: {}", in_use.unwrap_or("none")), entries }
 }
 
 #[cfg(target_os = "macos")]
