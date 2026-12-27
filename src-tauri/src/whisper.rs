@@ -2,24 +2,20 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
+use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters, WhisperState};
 
 const THREADS: i32 = 4;
 
 struct Loaded {
     path: PathBuf,
-    context: WhisperContext,
+    state: WhisperState,
+    _context: WhisperContext,
+    last_used: Instant,
 }
 
+#[derive(Default)]
 pub struct LocalWhisper {
     loaded: Mutex<Option<Loaded>>,
-    last_used: Mutex<Instant>,
-}
-
-impl Default for LocalWhisper {
-    fn default() -> Self {
-        LocalWhisper { loaded: Mutex::new(None), last_used: Mutex::new(Instant::now()) }
-    }
 }
 
 impl LocalWhisper {
@@ -29,7 +25,7 @@ impl LocalWhisper {
     }
 
     pub fn load(&self, model: &Path) -> Result<(), String> {
-        self.with_context(model, |_| ())
+        self.with_state(model, |_| ())
     }
 
     pub fn transcribe(
@@ -43,7 +39,7 @@ impl LocalWhisper {
         if samples.is_empty() {
             return Ok(String::new());
         }
-        self.with_context(model, |context| run(context, &samples, language, prompt))?
+        self.with_state(model, |state| run(state, &samples, language, prompt))?
     }
 
     pub fn unload(&self) {
@@ -51,25 +47,32 @@ impl LocalWhisper {
     }
 
     pub fn unload_if_idle_for(&self, idle: Duration) -> bool {
-        if self.last_used.lock().unwrap().elapsed() < idle {
+        let mut loaded = self.loaded.lock().unwrap();
+        let is_idle = loaded.as_ref().is_some_and(|current| current.last_used.elapsed() >= idle);
+        if !is_idle {
             return false;
         }
-        let mut loaded = self.loaded.lock().unwrap();
-        let was_loaded = loaded.is_some();
         *loaded = None;
-        was_loaded
+        true
     }
 
-    fn with_context<R>(&self, model: &Path, work: impl FnOnce(&WhisperContext) -> R) -> Result<R, String> {
+    fn with_state<R>(&self, model: &Path, work: impl FnOnce(&mut WhisperState) -> R) -> Result<R, String> {
         let mut loaded = self.loaded.lock().unwrap();
         if loaded.as_ref().is_none_or(|current| current.path != model) {
             *loaded = None;
-            *loaded = Some(Loaded { path: model.to_path_buf(), context: load_context(model)? });
+            let context = load_context(model)?;
+            let state = context.create_state().map_err(|error| error.to_string())?;
+            *loaded = Some(Loaded {
+                path: model.to_path_buf(),
+                state,
+                _context: context,
+                last_used: Instant::now(),
+            });
         }
-        *self.last_used.lock().unwrap() = Instant::now();
-        let context = &loaded.as_ref().expect("context was just loaded").context;
-        let result = work(context);
-        *self.last_used.lock().unwrap() = Instant::now();
+        let current = loaded.as_mut().expect("context was just loaded");
+        current.last_used = Instant::now();
+        let result = work(&mut current.state);
+        current.last_used = Instant::now();
         Ok(result)
     }
 }
@@ -87,12 +90,11 @@ fn load_context(model: &Path) -> Result<WhisperContext, String> {
 }
 
 fn run(
-    context: &WhisperContext,
+    state: &mut WhisperState,
     samples: &[f32],
     language: &str,
     prompt: Option<&str>,
 ) -> Result<String, String> {
-    let mut state = context.create_state().map_err(|error| error.to_string())?;
     let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
     params.set_n_threads(THREADS);
     params.set_translate(false);
