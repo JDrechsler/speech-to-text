@@ -33,6 +33,11 @@ pub fn toggle(app: &AppHandle) {
     match state.phase() {
         Phase::Idle => start(app, &state),
         Phase::Recording => {
+            if !state.begin_finishing() {
+                return;
+            }
+            state::set_status(app, "Finalizing…");
+            tray::refresh(app);
             let app = app.clone();
             tauri::async_runtime::spawn(async move { finish(&app).await });
         }
@@ -165,9 +170,6 @@ fn preload_whisper(state: &Shared) {
 
 async fn finish(app: &AppHandle) {
     let state = state::shared(app);
-    *state.phase.lock().unwrap() = Phase::Finishing;
-    state::set_status(app, "Finalizing…");
-    tray::refresh(app);
 
     let recorder = state.recorder.lock().unwrap().take();
     let profile = state.active_profile.lock().unwrap().clone();

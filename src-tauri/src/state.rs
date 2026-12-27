@@ -83,6 +83,15 @@ impl AppState {
         *self.phase.lock().unwrap()
     }
 
+    pub fn begin_finishing(&self) -> bool {
+        let mut phase = self.phase.lock().unwrap();
+        if *phase != Phase::Recording {
+            return false;
+        }
+        *phase = Phase::Finishing;
+        true
+    }
+
     pub fn whisper_model(&self) -> &'static models::WhisperModel {
         models::selected(self.settings().whisper_model.as_deref())
     }
@@ -164,4 +173,20 @@ pub fn engine_setup_hint(engine: Engine, state: &AppState) -> Option<String> {
         .iter()
         .any(|field| credential_value(field, &settings).is_none());
     missing.then(|| format!("{} needs your {} API key. Add it in Settings.", engine.display_name(), engine.provider()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn begin_finishing_transitions_recording_only_once() {
+        let state = AppState::new(Media::new(None));
+        assert!(!state.begin_finishing());
+
+        *state.phase.lock().unwrap() = Phase::Recording;
+        assert!(state.begin_finishing());
+        assert_eq!(state.phase(), Phase::Finishing);
+        assert!(!state.begin_finishing());
+    }
 }
