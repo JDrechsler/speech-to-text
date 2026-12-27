@@ -27,7 +27,6 @@ use crate::windows;
 const WHISPER_IDLE_UNLOAD: Duration = Duration::from_secs(5 * 60);
 const ERROR_PAUSE: Duration = Duration::from_secs(3);
 const NOTICE_PAUSE: Duration = Duration::from_millis(1500);
-const MEDIA_FADE: Duration = Duration::from_millis(250);
 
 pub fn toggle(app: &AppHandle) {
     let state = state::shared(app);
@@ -112,8 +111,8 @@ fn begin_capture(app: &AppHandle, state: &Shared, generation: u64, settings: &Se
         fail_start(app, state, generation, denied);
         return;
     }
-    if settings.pause_media && media::pause(&state.media) {
-        std::thread::sleep(MEDIA_FADE);
+    if settings.pause_media {
+        media::pause(&state.media, generation);
     }
     let app_for_levels = app.clone();
     let recorder = Recorder::start(history::new_recording_path(), settings.microphone.clone(), move |level| {
