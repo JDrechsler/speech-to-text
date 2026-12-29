@@ -41,7 +41,7 @@ impl Settings {
     pub fn preferred_cloud(&self) -> Engine {
         self.last_cloud_engine
             .filter(|engine| !engine.is_local())
-            .unwrap_or(Engine::Scribe)
+            .unwrap_or(Engine::Mai)
     }
 }
 

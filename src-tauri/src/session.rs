@@ -100,6 +100,8 @@ fn start(app: &AppHandle, state: &Shared) {
     }
     if profile.engine.is_local() {
         preload_whisper(state);
+    } else {
+        cloud::warm_connection(profile.engine);
     }
 
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
@@ -278,8 +280,6 @@ pub async fn transcribe_file(
         wav: path,
         recording_seconds: duration,
         dictionary: dictionary::terms(),
-        azure_endpoint: settings.azure_endpoint.clone(),
-        stepfun_language: settings.stepfun_language.clone(),
         spoken_languages: settings.spoken_languages.clone(),
     };
     let attempts = Arc::new(AtomicU32::new(0));

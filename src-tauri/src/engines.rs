@@ -1,4 +1,9 @@
+use std::fs;
+
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::paths;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -22,40 +27,10 @@ pub struct CredentialField {
 
 pub const THIS_DEVICE: &str = if cfg!(target_os = "macos") { "this Mac" } else { "this computer" };
 
-pub const AZURE_SPEECH_KEY: CredentialField = CredentialField {
-    id: "AZURE_SPEECH_KEY",
-    label: "API key",
-    placeholder: "Key 1 from your Azure Speech resource",
-    is_secret: true,
-};
-pub const AZURE_SPEECH_ENDPOINT: CredentialField = CredentialField {
-    id: "AZURE_SPEECH_ENDPOINT",
-    label: "Endpoint",
-    placeholder: "https://<resource-name>.cognitiveservices.azure.com",
-    is_secret: false,
-};
-pub const ELEVENLABS_KEY: CredentialField = CredentialField {
-    id: "ELEVENLABS_API_KEY",
-    label: "API key",
-    placeholder: "ElevenLabs API key",
-    is_secret: true,
-};
-pub const ASSEMBLYAI_KEY: CredentialField = CredentialField {
-    id: "ASSEMBLYAI_API_KEY",
-    label: "API key",
-    placeholder: "AssemblyAI API key",
-    is_secret: true,
-};
-pub const OPENAI_KEY: CredentialField = CredentialField {
-    id: "OPENAI_API_KEY",
-    label: "API key",
-    placeholder: "OpenAI API key",
-    is_secret: true,
-};
-pub const STEPFUN_KEY: CredentialField = CredentialField {
-    id: "STEPFUN_API_KEY",
-    label: "API key",
-    placeholder: "StepFun API key",
+pub const OPENROUTER_KEY: CredentialField = CredentialField {
+    id: "OPENROUTER_API_KEY",
+    label: "OpenRouter API key",
+    placeholder: "sk-or-v1-…",
     is_secret: true,
 };
 
@@ -78,46 +53,104 @@ impl Engine {
     pub const ALL: [Engine; 6] = [
         Engine::Whisper,
         Engine::Mai,
-        Engine::Scribe,
         Engine::Assembly,
+        Engine::Scribe,
         Engine::Openai,
         Engine::Stepfun,
+    ];
+
+    /// Cloud engines exported to `engines.json` for JD-Key MacLink sync.
+    pub const PHONE_CATALOG: [Engine; 4] = [
+        Engine::Mai,
+        Engine::Assembly,
+        Engine::Scribe,
+        Engine::Openai,
     ];
 
     pub fn is_local(self) -> bool {
         self == Engine::Whisper
     }
 
+    pub fn openrouter_model(self) -> Option<&'static str> {
+        match self {
+            Engine::Whisper => None,
+            Engine::Mai => Some("microsoft/mai-transcribe-2.5"),
+            Engine::Assembly => Some("assemblyai/universal-3-6-pro"),
+            Engine::Scribe => Some("elevenlabs/scribe-v3"),
+            Engine::Openai => Some("openai/gpt-transcribe"),
+            Engine::Stepfun => Some("stepfun/stepaudio-3-asr-max"),
+        }
+    }
+
+    pub fn language_mode(self) -> &'static str {
+        match self {
+            Engine::Assembly => "assembly",
+            Engine::Scribe => "scribe",
+            Engine::Openai => "openai",
+            Engine::Whisper | Engine::Mai | Engine::Stepfun => "auto",
+        }
+    }
+
+    pub fn keyterm_limit(self) -> usize {
+        match self {
+            Engine::Whisper | Engine::Stepfun => 0,
+            Engine::Mai | Engine::Assembly | Engine::Scribe | Engine::Openai => 100,
+        }
+    }
+
+    pub fn zdr(self) -> bool {
+        matches!(self, Engine::Mai | Engine::Assembly | Engine::Scribe)
+    }
+
+    pub fn provider_options(self) -> Option<Value> {
+        match self {
+            Engine::Mai => Some(json!({
+                "azure": {
+                    "profanityFilterMode": "None",
+                    "enhancedMode": {
+                        "enabled": true,
+                        "model": "MAI-Transcribe-2.5",
+                        "modelOptions": {
+                            "transcribeStyle": "clean",
+                            "timestamps": "none"
+                        }
+                    }
+                }
+            })),
+            _ => None,
+        }
+    }
+
     pub fn display_name(self) -> &'static str {
         match self {
             Engine::Whisper => "Whisper",
-            Engine::Mai => "MAI-Transcribe-2.5",
+            Engine::Mai => "MAI-Transcribe 2.5",
+            Engine::Assembly => "Universal-3.6 Pro (Sync)",
             Engine::Scribe => "Scribe v3",
-            Engine::Assembly => "Universal-3.5 Pro",
-            Engine::Stepfun => "Step-Audio 3 ASR",
             Engine::Openai => "GPT Transcribe",
+            Engine::Stepfun => "Step-Audio 3 ASR",
         }
     }
 
     pub fn provider(self) -> &'static str {
         match self {
             Engine::Whisper => "whisper.cpp",
-            Engine::Mai => "Microsoft Azure",
-            Engine::Scribe => "ElevenLabs",
-            Engine::Assembly => "AssemblyAI",
-            Engine::Stepfun => "StepFun",
-            Engine::Openai => "OpenAI",
+            Engine::Mai => "Microsoft via OpenRouter",
+            Engine::Assembly => "AssemblyAI via OpenRouter",
+            Engine::Scribe => "ElevenLabs via OpenRouter",
+            Engine::Openai => "OpenAI via OpenRouter",
+            Engine::Stepfun => "StepFun via OpenRouter",
         }
     }
 
     pub fn short_name(self) -> &'static str {
         match self {
             Engine::Whisper => "Whisper",
-            Engine::Mai => "MAI",
-            Engine::Scribe => "Scribe",
-            Engine::Assembly => "AssemblyAI",
-            Engine::Stepfun => "StepFun",
+            Engine::Mai => "MAI 2.5",
+            Engine::Assembly => "AssemblyAI 3.6",
+            Engine::Scribe => "Scribe v3",
             Engine::Openai => "GPT Transcribe",
+            Engine::Stepfun => "StepFun",
         }
     }
 
@@ -147,11 +180,11 @@ impl Engine {
     pub fn summary(self) -> &'static str {
         match self {
             Engine::Whisper => "OpenAI's open Whisper model running on your own computer. Works without internet.",
-            Engine::Mai => "Microsoft's MAI model on Azure Speech. Clean punctuation, detects the language by itself.",
-            Engine::Scribe => "The fastest cloud engine in this app. Mixed-language recordings can lose the minority language.",
-            Engine::Assembly => "Verbatim and strong with several languages in one recording. A few seconds slower.",
-            Engine::Stepfun => "StepFun's newest speech model. English, Spanish, French, Chinese, Japanese and Korean, no German. StepFun may use recordings to improve its models.",
-            Engine::Openai => "OpenAI's newest speech model. Handles several languages in one recording and uses your dictionary.",
+            Engine::Mai => "~$0.10/hr · ~0.4 s · auto EN/DE/ES · ZDR · uploads audio via OpenRouter.",
+            Engine::Assembly => "~$0.30/hr · ~0.25 s · fastest & best mixed speech · ZDR · uploads audio via OpenRouter.",
+            Engine::Scribe => "~$0.25/hr · ~0.5 s · 90+ languages · ZDR · uploads audio via OpenRouter.",
+            Engine::Openai => "~$0.27/hr · multilingual · uploads audio via OpenRouter.",
+            Engine::Stepfun => "StepFun via OpenRouter (no German). Uploads audio via OpenRouter.",
         }
     }
 
@@ -160,35 +193,26 @@ impl Engine {
     }
 
     pub fn credential_fields(self) -> &'static [CredentialField] {
-        match self {
-            Engine::Whisper => &[],
-            Engine::Mai => &[AZURE_SPEECH_KEY, AZURE_SPEECH_ENDPOINT],
-            Engine::Scribe => &[ELEVENLABS_KEY],
-            Engine::Assembly => &[ASSEMBLYAI_KEY],
-            Engine::Stepfun => &[STEPFUN_KEY],
-            Engine::Openai => &[OPENAI_KEY],
+        if self.is_local() {
+            &[]
+        } else {
+            std::slice::from_ref(&OPENROUTER_KEY)
         }
     }
 
     pub fn key_help_url(self) -> Option<&'static str> {
-        match self {
-            Engine::Whisper => None,
-            Engine::Mai => Some("https://learn.microsoft.com/azure/ai-services/speech-service/mai-transcribe"),
-            Engine::Scribe => Some("https://elevenlabs.io/app/developers/api-keys"),
-            Engine::Assembly => Some("https://www.assemblyai.com/dashboard/api-keys"),
-            Engine::Stepfun => Some("https://platform.stepfun.ai/interface-key"),
-            Engine::Openai => Some("https://platform.openai.com/api-keys"),
+        if self.is_local() {
+            None
+        } else {
+            Some("https://openrouter.ai/keys")
         }
     }
 
     pub fn privacy_policy_url(self) -> Option<&'static str> {
-        match self {
-            Engine::Whisper => None,
-            Engine::Mai => Some("https://learn.microsoft.com/azure/foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security"),
-            Engine::Scribe => Some("https://elevenlabs.io/privacy-policy"),
-            Engine::Assembly => Some("https://www.assemblyai.com/legal/privacy-policy"),
-            Engine::Stepfun => Some("https://platform.stepfun.ai/docs/en/agreement/userprivacy"),
-            Engine::Openai => Some("https://developers.openai.com/api/docs/guides/your-data"),
+        if self.is_local() {
+            None
+        } else {
+            Some("https://openrouter.ai/privacy")
         }
     }
 
@@ -196,10 +220,10 @@ impl Engine {
         match self {
             Engine::Whisper => format!("whisper-{whisper_model_id}"),
             Engine::Mai => "mai-transcribe-2.5".into(),
+            Engine::Assembly => "assemblyai-universal-3.6-pro".into(),
             Engine::Scribe => "scribe-v3".into(),
-            Engine::Assembly => "assemblyai-universal-3.5-pro".into(),
-            Engine::Stepfun => "stepfun-stepaudio-3-asr-max".into(),
             Engine::Openai => "openai-gpt-transcribe".into(),
+            Engine::Stepfun => "stepfun-stepaudio-3-asr-max".into(),
         }
     }
 
@@ -220,9 +244,48 @@ impl Engine {
 }
 
 pub fn all_credential_fields() -> impl Iterator<Item = CredentialField> {
-    Engine::ALL
+    std::iter::once(OPENROUTER_KEY)
+}
+
+/// Build the version 2 `engines.json` manifest consumed by JD-Key's phone-link
+/// relay so both apps share one OpenRouter STT model catalog.
+pub fn manifest_json() -> String {
+    let entries: Vec<Value> = Engine::PHONE_CATALOG
         .into_iter()
-        .flat_map(|engine| engine.credential_fields().iter().copied())
+        .map(|engine| {
+            let mut obj = json!({
+                "id": engine.id(),
+                "name": engine.display_name(),
+                "provider": engine.provider(),
+                "summary": engine.summary(),
+                "model": engine.openrouter_model(),
+                "languageMode": engine.language_mode(),
+                "keytermLimit": engine.keyterm_limit(),
+                "zdr": engine.zdr(),
+                "fields": [{
+                    "id": OPENROUTER_KEY.id,
+                    "label": OPENROUTER_KEY.label,
+                    "placeholder": OPENROUTER_KEY.placeholder,
+                    "secret": OPENROUTER_KEY.is_secret,
+                }],
+            });
+            if let Some(opts) = engine.provider_options() {
+                obj["providerOptions"] = opts;
+            }
+            obj
+        })
+        .collect();
+    serde_json::to_string_pretty(&json!({ "version": 2, "engines": entries }))
+        .expect("engine manifest serializes")
+}
+
+/// Export `engines.json` to the app data directory on startup so JD-Key's
+/// MacLink relay always serves the exact catalog defined here.
+pub fn export_manifest() {
+    let dir = paths::support_dir();
+    if fs::create_dir_all(&dir).is_ok() {
+        let _ = fs::write(paths::engines_manifest_file(), manifest_json());
+    }
 }
 
 #[cfg(test)]
@@ -232,6 +295,23 @@ mod tests {
     #[test]
     fn only_engines_that_take_a_language_list_use_spoken_languages() {
         let users: Vec<Engine> = Engine::ALL.into_iter().filter(|engine| engine.uses_spoken_languages()).collect();
-        assert_eq!(users, vec![Engine::Scribe, Engine::Assembly, Engine::Openai]);
+        assert_eq!(users, vec![Engine::Assembly, Engine::Scribe, Engine::Openai]);
+    }
+
+    #[test]
+    fn manifest_exports_version_2_openrouter_catalog() {
+        let parsed: Value = serde_json::from_str(&manifest_json()).unwrap();
+        assert_eq!(parsed["version"], 2);
+        let engines = parsed["engines"].as_array().unwrap();
+        assert_eq!(engines[0]["id"], "mai");
+        assert_eq!(engines[0]["model"], "microsoft/mai-transcribe-2.5");
+        assert_eq!(engines[0]["zdr"], true);
+        assert_eq!(engines[0]["providerOptions"]["azure"]["profanityFilterMode"], "None");
+        assert_eq!(engines[1]["id"], "assembly");
+        assert_eq!(engines[1]["model"], "assemblyai/universal-3-6-pro");
+        assert_eq!(engines[1]["languageMode"], "assembly");
+        assert_eq!(engines[2]["id"], "scribe");
+        assert_eq!(engines[2]["model"], "elevenlabs/scribe-v3");
+        assert_eq!(engines[2]["languageMode"], "scribe");
     }
 }

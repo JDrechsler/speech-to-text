@@ -255,7 +255,7 @@ fn save_credential(app: AppHandle, id: String, value: String) -> Result<(), Stri
     if value.is_empty() {
         return Err("Nothing to save".into());
     }
-    if id == engines::AZURE_SPEECH_ENDPOINT.id {
+    if id == "AZURE_SPEECH_ENDPOINT" {
         state::shared(&app).update_settings(|settings| settings.azure_endpoint = Some(value));
         return Ok(());
     }
@@ -264,7 +264,7 @@ fn save_credential(app: AppHandle, id: String, value: String) -> Result<(), Stri
 
 #[tauri::command]
 fn remove_credential(app: AppHandle, id: String) -> Result<(), String> {
-    if id == engines::AZURE_SPEECH_ENDPOINT.id {
+    if id == "AZURE_SPEECH_ENDPOINT" {
         state::shared(&app).update_settings(|settings| settings.azure_endpoint = None);
         return Ok(());
     }

@@ -48,13 +48,12 @@ pub fn is_transient(error: &CloudError) -> bool {
     match error {
         CloudError::Network { .. } => true,
         CloudError::Status { status, .. } => is_transient_status(*status),
-        CloudError::AssemblyStep { status, .. } => status.is_none_or(is_transient_status),
         _ => false,
     }
 }
 
 fn is_transient_status(status: u16) -> bool {
-    matches!(status, 408 | 429 | 500..=599)
+    matches!(status, 408 | 429 | 500..=599) && status != 504 && status != 524
 }
 
 fn pause_after(backoff: &[Duration], attempt: u32) -> Duration {
@@ -97,16 +96,10 @@ fn seconds(elapsed: Duration) -> String {
 
 fn code(error: &CloudError) -> String {
     match error {
-        CloudError::Status { status, .. }
-        | CloudError::AssemblyStep {
-            status: Some(status),
-            ..
-        } => format!("HTTP{status}"),
+        CloudError::Status { status, .. } => format!("HTTP{status}"),
         CloudError::Network { failure, .. } => format!("Network{failure:?}"),
-        CloudError::AssemblyStep { status: None, .. } => "UnreadableReply".into(),
         CloudError::LocalEngine => "LocalEngine".into(),
         CloudError::MissingKey(_) => "MissingKey".into(),
-        CloudError::MissingEndpoint => "MissingEndpoint".into(),
         CloudError::UnreadableAudio(_) => "UnreadableAudio".into(),
         CloudError::InvalidRequest(_) => "InvalidRequest".into(),
         CloudError::BadResponse(_) => "BadResponse".into(),
@@ -137,10 +130,6 @@ mod tests {
         }
     }
 
-    fn assembly(step: &'static str, status: Option<u16>) -> CloudError {
-        CloudError::AssemblyStep { step, status }
-    }
-
     async fn run_outcomes(outcomes: Vec<Outcome>) -> (Outcome, Vec<u32>) {
         let attempts = RefCell::new(Vec::new());
         let mut outcomes = outcomes.into_iter();
@@ -163,24 +152,20 @@ mod tests {
         for code in [408, 429, 500, 502, 503, 599] {
             assert!(is_transient(&status(code)), "{code}");
         }
-        for code in [200, 400, 401, 402, 403, 404, 413, 422] {
+        for code in [200, 400, 401, 402, 403, 404, 413, 422, 504, 524] {
             assert!(!is_transient(&status(code)), "{code}");
         }
     }
 
     #[test]
-    fn network_failures_and_assembly_hiccups_are_transient() {
+    fn network_failures_are_transient() {
         assert!(is_transient(&network()));
-        assert!(is_transient(&assembly("upload", None)));
-        assert!(is_transient(&assembly("create", Some(503))));
-        assert!(!is_transient(&assembly("upload", Some(401))));
     }
 
     #[test]
     fn configuration_and_content_errors_are_permanent() {
         let permanent = [
             CloudError::MissingKey(Engine::Scribe),
-            CloudError::MissingEndpoint,
             CloudError::UnreadableAudio("gone".into()),
             CloudError::InvalidRequest(Engine::Mai),
             CloudError::BadResponse(Engine::Mai),
@@ -239,8 +224,6 @@ mod tests {
     #[test]
     fn codes_name_the_failure() {
         assert_eq!(code(&status(504)), "HTTP504");
-        assert_eq!(code(&assembly("upload", Some(401))), "HTTP401");
-        assert_eq!(code(&assembly("upload", None)), "UnreadableReply");
         assert_eq!(code(&network()), "NetworkInterrupted");
         assert_eq!(code(&CloudError::MissingKey(Engine::Mai)), "MissingKey");
     }

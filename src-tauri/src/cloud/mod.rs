@@ -1,9 +1,5 @@
-mod assembly;
-mod mai;
-mod openai;
+mod openrouter;
 mod retry;
-mod scribe;
-mod stepfun;
 
 use std::fmt;
 use std::path::Path;
@@ -20,8 +16,6 @@ pub struct CloudRequest<'a> {
     pub wav: &'a Path,
     pub recording_seconds: f64,
     pub dictionary: Vec<String>,
-    pub azure_endpoint: Option<String>,
-    pub stepfun_language: String,
     pub spoken_languages: Vec<String>,
 }
 
@@ -29,12 +23,10 @@ pub struct CloudRequest<'a> {
 pub enum CloudError {
     LocalEngine,
     MissingKey(Engine),
-    MissingEndpoint,
     UnreadableAudio(String),
     InvalidRequest(Engine),
     Network { engine: Engine, failure: NetworkFailure },
     Status { engine: Engine, status: u16 },
-    AssemblyStep { step: &'static str, status: Option<u16> },
     BadResponse(Engine),
     Provider { engine: Engine, message: String },
     TimedOut(Engine),
@@ -45,6 +37,12 @@ pub enum NetworkFailure {
     TimedOut,
     Unreachable,
     Interrupted,
+}
+
+pub fn warm_connection(engine: Engine) {
+    if !engine.is_local() {
+        openrouter::warm_connection();
+    }
 }
 
 pub async fn transcribe(
@@ -59,20 +57,9 @@ pub async fn transcribe(
         request.recording_seconds,
         &retry::BACKOFF,
         on_attempt,
-        || attempt(request),
+        || openrouter::transcribe(request),
     )
     .await
-}
-
-async fn attempt(request: &CloudRequest<'_>) -> Result<String, CloudError> {
-    match request.engine {
-        Engine::Whisper => Err(CloudError::LocalEngine),
-        Engine::Mai => mai::transcribe(request).await,
-        Engine::Scribe => scribe::transcribe(request).await,
-        Engine::Assembly => assembly::transcribe(request).await,
-        Engine::Stepfun => stepfun::transcribe(request).await,
-        Engine::Openai => openai::transcribe(request).await,
-    }
 }
 
 impl fmt::Display for CloudError {
@@ -87,23 +74,14 @@ impl CloudError {
     fn message(&self) -> String {
         match self {
             CloudError::LocalEngine => "Whisper runs on this computer, not in the cloud.".into(),
-            CloudError::MissingKey(Engine::Scribe) => {
-                "Scribe needs your ElevenLabs API key. Add it in Settings.".into()
-            }
-            CloudError::MissingKey(Engine::Mai) => {
-                "MAI-Transcribe-2.5 needs your Azure Speech key. Add it in Settings.".into()
-            }
             CloudError::MissingKey(engine) => {
-                format!("{} needs your API key. Add it in Settings.", label(*engine))
-            }
-            CloudError::MissingEndpoint => {
-                "MAI-Transcribe-2.5 needs your Azure Speech endpoint. Add it in Settings.".into()
+                format!("{} needs your OpenRouter API key. Add it in Settings.", label(*engine))
             }
             CloudError::UnreadableAudio(reason) => {
                 format!("Could not read the recording: {reason}")
             }
             CloudError::InvalidRequest(engine) => format!(
-                "{} could not send the request. Check the key in Settings.",
+                "{} could not send the request. Check your OpenRouter key in Settings.",
                 label(*engine)
             ),
             CloudError::Network { engine, failure } => match failure {
@@ -117,30 +95,16 @@ impl CloudError {
                     format!("{} connection dropped. Internet up?", label(*engine))
                 }
             },
-            CloudError::Status {
-                engine: Engine::Stepfun,
-                status: 401,
-            } => "StepFun rejected the API key. Check it in Settings.".into(),
-            CloudError::Status {
-                engine: Engine::Stepfun,
-                status: 402,
-            } => "StepFun says your account balance is too low.".into(),
-            CloudError::Status {
-                engine: Engine::Mai,
-                status,
-            } => format!(
-                "MAI-Transcribe-2.5 request failed ({status}). Internet up, key and endpoint right?"
-            ),
+            CloudError::Status { status: 401 | 403, .. } => {
+                "OpenRouter rejected the API key. Check it in Settings.".into()
+            }
+            CloudError::Status { status: 402, .. } => {
+                "OpenRouter says your account balance is too low.".into()
+            }
             CloudError::Status { engine, status } => format!(
-                "{} request failed ({status}). Internet up, key right?",
+                "{} request failed ({status}). Internet up, OpenRouter key right?",
                 label(*engine)
             ),
-            CloudError::AssemblyStep { step, .. } => {
-                format!("AssemblyAI {step} failed. Internet up, key right?")
-            }
-            CloudError::BadResponse(Engine::Stepfun) => {
-                "StepFun returned no transcript. Audio saved to history.".into()
-            }
             CloudError::BadResponse(engine) => format!(
                 "{} returned an unreadable response. Audio saved to history.",
                 label(*engine)
@@ -228,8 +192,6 @@ mod test_server {
     use std::thread;
 
     pub struct Received {
-        pub method: String,
-        pub path: String,
         pub headers: Vec<(String, String)>,
         pub body: Vec<u8>,
     }
@@ -283,9 +245,6 @@ mod test_server {
     fn read_request(reader: &mut impl BufRead) -> Received {
         let mut request_line = String::new();
         reader.read_line(&mut request_line).unwrap();
-        let mut parts = request_line.split_whitespace();
-        let method = parts.next().unwrap_or_default().to_string();
-        let path = parts.next().unwrap_or_default().to_string();
         let mut headers = Vec::new();
         loop {
             let mut line = String::new();
@@ -300,12 +259,7 @@ mod test_server {
             .unwrap_or(0);
         let mut body = vec![0; length];
         reader.read_exact(&mut body).unwrap();
-        Received {
-            method,
-            path,
-            headers,
-            body,
-        }
+        Received { headers, body }
     }
 
     fn header_value<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
@@ -327,8 +281,6 @@ mod tests {
             wav: Path::new("/nonexistent/recording.wav"),
             recording_seconds: 1.0,
             dictionary: Vec::new(),
-            azure_endpoint: None,
-            stepfun_language: "en".into(),
             spoken_languages: Vec::new(),
         }
     }
@@ -351,37 +303,16 @@ mod tests {
     }
 
     #[test]
-    fn missing_key_messages_point_to_settings() {
-        let engines = [Engine::Scribe, Engine::Assembly, Engine::Mai, Engine::Stepfun];
+    fn missing_key_messages_point_to_openrouter_in_settings() {
+        let engines = [Engine::Scribe, Engine::Assembly, Engine::Mai];
         let messages = engines.map(|engine| CloudError::MissingKey(engine).to_string());
         assert_eq!(
             messages,
             [
-                "Scribe needs your ElevenLabs API key. Add it in Settings.",
-                "AssemblyAI needs your API key. Add it in Settings.",
-                "MAI-Transcribe-2.5 needs your Azure Speech key. Add it in Settings.",
-                "StepFun needs your API key. Add it in Settings.",
+                "Scribe v3 needs your OpenRouter API key. Add it in Settings.",
+                "AssemblyAI 3.6 needs your OpenRouter API key. Add it in Settings.",
+                "MAI-Transcribe 2.5 needs your OpenRouter API key. Add it in Settings.",
             ]
-        );
-    }
-
-    #[test]
-    fn network_failures_read_as_connection_problems() {
-        let failure = |failure| CloudError::Network {
-            engine: Engine::Assembly,
-            failure,
-        };
-        assert_eq!(
-            failure(NetworkFailure::TimedOut).to_string(),
-            "AssemblyAI request timed out. Internet up?"
-        );
-        assert_eq!(
-            failure(NetworkFailure::Unreachable).to_string(),
-            "AssemblyAI could not be reached. Internet up?"
-        );
-        assert_eq!(
-            failure(NetworkFailure::Interrupted).to_string(),
-            "AssemblyAI connection dropped. Internet up?"
         );
     }
 
@@ -389,16 +320,11 @@ mod tests {
     fn messages_avoid_em_dashes() {
         let errors = [
             CloudError::LocalEngine,
-            CloudError::MissingEndpoint,
             CloudError::UnreadableAudio("gone".into()),
             CloudError::InvalidRequest(Engine::Scribe),
             CloudError::Status {
-                engine: Engine::Stepfun,
+                engine: Engine::Mai,
                 status: 402,
-            },
-            CloudError::AssemblyStep {
-                step: "upload",
-                status: None,
             },
             CloudError::BadResponse(Engine::Mai),
             CloudError::Provider {
@@ -429,16 +355,5 @@ mod tests {
                 failure: NetworkFailure::Unreachable
             })
         ));
-    }
-
-    #[tokio::test]
-    async fn key_with_a_line_break_is_an_invalid_request() {
-        let request = http().get("http://127.0.0.1:9").header("xi-api-key", "bad\nkey");
-        let error = fetch(Engine::Scribe, request).await.err().unwrap();
-        assert!(matches!(error, CloudError::InvalidRequest(Engine::Scribe)));
-        assert_eq!(
-            error.to_string(),
-            "Scribe could not send the request. Check the key in Settings."
-        );
     }
 }

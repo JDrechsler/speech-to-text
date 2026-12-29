@@ -130,6 +130,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             dictionary::ensure_file_exists();
+            engines::export_manifest();
             history::cleanup_expired();
             app.manage(state::AppState::new(media::Media::new(app.path().resource_dir().ok())));
             tray::create(app.handle())?;

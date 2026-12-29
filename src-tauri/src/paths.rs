@@ -38,3 +38,7 @@ pub fn settings_file() -> PathBuf {
     support_dir().join("settings.json")
 }
 
+pub fn engines_manifest_file() -> PathBuf {
+    support_dir().join("engines.json")
+}
+

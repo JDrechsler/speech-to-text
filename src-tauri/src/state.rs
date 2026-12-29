@@ -172,7 +172,7 @@ pub fn engine_setup_hint(engine: Engine, state: &AppState) -> Option<String> {
         .credential_fields()
         .iter()
         .any(|field| credential_value(field, &settings).is_none());
-    missing.then(|| format!("{} needs your {} API key. Add it in Settings.", engine.display_name(), engine.provider()))
+    missing.then(|| format!("{} needs your OpenRouter API key. Add it in Settings.", engine.display_name()))
 }
 
 #[cfg(test)]
