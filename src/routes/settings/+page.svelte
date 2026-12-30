@@ -23,6 +23,7 @@
   import Icon from "$lib/Icon.svelte";
   import AppProfilesSection from "$lib/settings/AppProfilesSection.svelte";
   import CloudDetails from "$lib/settings/CloudDetails.svelte";
+  import CredentialRow from "$lib/settings/CredentialRow.svelte";
   import EngineRow from "$lib/settings/EngineRow.svelte";
   import GeneralSection from "$lib/settings/GeneralSection.svelte";
   import RewriteSection from "$lib/settings/RewriteSection.svelte";
@@ -53,6 +54,10 @@
   let current = $derived(engines.find((engine) => engine.id === settings?.engine));
   let usesCloud = $derived(current ? !current.isLocal : false);
   let cloudEngines = $derived(engines.filter((engine) => !engine.isLocal));
+  let cloudKeyField = $derived(cloudEngines[0]?.credentialFields[0] ?? null);
+  let cloudKeyHelpUrl = $derived(cloudEngines[0]?.keyHelpUrl ?? null);
+  let cloudPrivacyPolicyUrl = $derived(cloudEngines[0]?.privacyPolicyUrl ?? null);
+  let hasCloudKey = $derived(cloudKeyField ? saved.includes(cloudKeyField.id) : false);
   let whisper = $derived(engines.find((engine) => engine.isLocal));
   let currentNeedsSetup = $derived(
     statuses.find((status) => status.id === settings?.engine)?.setupHint !== null && statuses.length > 0,
@@ -113,13 +118,15 @@
   async function chooseCloud(cloud: boolean) {
     settings = await api.useCloud(cloud);
     await reload();
-    if (settings && !isReady(settings.engine)) expanded[settings.engine] = true;
+    if (settings && settings.engine === "whisper" && !isReady(settings.engine)) {
+      expanded[settings.engine] = true;
+    }
   }
 
   async function select(id: EngineId) {
     settings = await api.setEngine(id);
     await reload();
-    if (!isReady(id)) expanded[id] = true;
+    if (id === "whisper" && !isReady(id)) expanded[id] = true;
   }
 
   function showLoadError(error: unknown) {
@@ -136,7 +143,9 @@
       .catch(showLoadError);
     reload()
       .then(() => {
-        if (settings && !isReady(settings.engine)) expanded[settings.engine] = true;
+        if (settings && settings.engine === "whisper" && !isReady(settings.engine)) {
+          expanded[settings.engine] = true;
+        }
       })
       .catch(showLoadError);
     reloadProfiles().catch(showLoadError);
@@ -182,18 +191,33 @@
           <p class="note privacy" class:local-text={!usesCloud} class:cloud-text={usesCloud}>
             <Icon name={usesCloud ? "cloud" : "lock"} />
             {usesCloud
-              ? "Each recording is uploaded to the provider you pick. Needs your own API key."
+              ? "Each recording is uploaded via OpenRouter to the provider you pick. One OpenRouter API key works for all cloud models."
               : `Private and offline. Your voice never leaves ${thisDevice}.`}
           </p>
           {#if currentNeedsSetup}
             <p class="setup">
               <span class="warning-text"><Icon name="warning" size={12} /></span>
               {usesCloud
-                ? `Add your ${current?.provider} API key below, or pick another provider.`
+                ? "Add your OpenRouter API key below to start dictating."
                 : "Download a Whisper model to start dictating."}
             </p>
           {/if}
         </div>
+        {#if usesCloud && cloudKeyField}
+          <div class="block cloud-key">
+            <CredentialRow field={cloudKeyField} isSaved={hasCloudKey} onchange={reload} />
+            <div class="field-row note">
+              {#if cloudKeyHelpUrl}
+                <button class="link" onclick={() => api.openUrl(cloudKeyHelpUrl)}>Get an OpenRouter key</button>
+              {/if}
+              {#if cloudPrivacyPolicyUrl}
+                <button class="link" onclick={() => api.openUrl(cloudPrivacyPolicyUrl)}>
+                  OpenRouter privacy policy
+                </button>
+              {/if}
+            </div>
+          </div>
+        {/if}
       </div>
     </section>
 
@@ -205,12 +229,11 @@
               {engine}
               selected={settings.engine === engine.id}
               ready={isReady(engine.id)}
-              statusText={isReady(engine.id) ? "Ready" : "Needs API key"}
               tag={engine.usesSpokenLanguages && settings.spokenLanguages.length > 0 ? "Your languages" : null}
               bind:open={expanded[engine.id]}
               onselect={() => select(engine.id)}
             >
-              <CloudDetails {engine} {settings} {saved} onchange={reload} />
+              <CloudDetails {engine} {settings} />
             </EngineRow>
           {/each}
         {:else}
@@ -301,6 +324,15 @@
   }
   .setup {
     font-weight: 500;
+  }
+  .cloud-key {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cloud-key :global(.field-label) {
+    width: auto;
+    white-space: nowrap;
   }
   .load-error {
     color: var(--danger);

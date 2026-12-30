@@ -7,7 +7,7 @@
   let {
     engine,
     selected,
-    statusText,
+    statusText = null,
     ready,
     showsSelector = true,
     tag = null,
@@ -17,7 +17,7 @@
   }: {
     engine: EngineInfo;
     selected: boolean;
-    statusText: string;
+    statusText?: string | null;
     ready: boolean;
     showsSelector?: boolean;
     tag?: string | null;
@@ -47,10 +47,12 @@
       <PrivacyBadge isLocal={engine.isLocal} text={engine.isLocal ? "Offline" : "Uploads audio"} />
       {#if tag}<span class="tag">{tag}</span>{/if}
       <span class="spacer"></span>
-      <span class="status" class:attention={!ready && selected}>
-        {#if ready}<span class="check">✓</span>{/if}
-        {statusText}
-      </span>
+      {#if statusText}
+        <span class="status" class:attention={!ready && selected}>
+          {#if ready}<span class="check">✓</span>{/if}
+          {statusText}
+        </span>
+      {/if}
       <Chevron open={open ?? false} />
     </button>
   </div>
