@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0
+
+- All cloud engines now run through OpenRouter, so one OpenRouter API key works for MAI-Transcribe 2.5, Universal-3.6 Pro, Scribe v3, GPT Transcribe and Step-Audio 3 ASR. Add your OpenRouter API key once at the top of the Cloud tab in Settings.
+- MAI-Transcribe 2.5, Universal-3.6 Pro and Scribe v3 use OpenRouter's Zero Data Retention routing.
+- AssemblyAI is updated to Universal-3.6 Pro.
+- The recording overlay waveform is now drawn on a canvas for smoother animation and lower CPU use while dictating.
+
 ## 2.3.1
 
 - Recording starts immediately when you press ⌥Space instead of waiting for media playback to check and pause, so your first words are no longer cut off.
