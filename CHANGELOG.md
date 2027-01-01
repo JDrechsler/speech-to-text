@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.1
+
+- Enabled automatic Vulkan GPU acceleration on Windows (NVIDIA, AMD and Intel GPUs) for offline Cohere Transcribe 2 transcription, with automatic CPU fallback on computers without a Vulkan GPU.
+- Added an auto-generated model comparison diagram in the README covering price, speed, accuracy and language support.
+
 ## 2.5.0
 
 - Replaced the offline Whisper engine with Cohere Transcribe 2 (running natively through transcribe.cpp with Metal on Apple Silicon), delivering much higher accuracy, faster transcription, and seamless code-switching across 14 languages.

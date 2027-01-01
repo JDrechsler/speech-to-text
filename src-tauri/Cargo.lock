@@ -4319,7 +4319,7 @@ dependencies = [
 
 [[package]]
 name = "speech-to-text"
-version = "2.5.0"
+version = "2.5.1"
 dependencies = [
  "aes-gcm",
  "arboard",

@@ -6,7 +6,7 @@ use transcribe_cpp::{Model, RunOptions, Session, SessionOptions, TimestampKind, 
 
 const THREADS: i32 = 4;
 
-static INIT_LOGGING: Once = Once::new();
+static INIT_RUNTIME: Once = Once::new();
 
 struct Loaded {
     path: PathBuf,
@@ -85,7 +85,10 @@ fn load_model(model_path: &Path) -> Result<Model, String> {
     if !model_path.exists() {
         return Err("No Cohere Transcribe 2 model downloaded. Open Settings to download one.".into());
     }
-    INIT_LOGGING.call_once(transcribe_cpp::disable_logging);
+    INIT_RUNTIME.call_once(|| {
+        transcribe_cpp::disable_logging();
+        let _ = transcribe_cpp::init_backends_default();
+    });
     Model::load(model_path).map_err(|error| {
         format!("Could not load Cohere Transcribe 2 ({error}). Delete and download it again in Settings.")
     })

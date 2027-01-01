@@ -76,7 +76,7 @@ Get the file for your system from the [latest release](https://github.com/JDrech
 You need [Rust](https://rustup.rs) and [bun](https://bun.sh), plus:
 
 - **macOS:** the developer tools: `xcode-select --install`
-- **Windows:** [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with "Desktop development with C++", [CMake](https://cmake.org/download/) and [LLVM](https://github.com/llvm/llvm-project/releases)
+- **Windows:** [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with "Desktop development with C++", [CMake](https://cmake.org/download/), [LLVM](https://github.com/llvm/llvm-project/releases) and the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#windows) (for automatic GPU acceleration)
 - **Debian or Ubuntu:** `sudo apt install build-essential cmake clang libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libxdo-dev libssl-dev`
 
 ```bash

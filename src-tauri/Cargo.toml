@@ -1,6 +1,6 @@
 [package]
 name = "speech-to-text"
-version = "2.5.0"
+version = "2.5.1"
 description = "Free, open-source dictation for macOS, Windows and Linux"
 authors = ["Johannes Drechsler"]
 license = "MIT"
@@ -58,6 +58,7 @@ security-framework = { version = "3", default-features = false }
 tauri-plugin-autostart = "2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
+transcribe-cpp = { version = "0.6.0", default-features = false, features = ["vulkan", "dynamic-backends"] }
 windows = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.dev.package."*"]
