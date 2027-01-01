@@ -71,4 +71,5 @@ bun tauri build --bundles app                           # full bundle, installs 
 - **The overlay never activates the app.** Paste goes to whichever app is frontmost, so a click or drag on the overlay must not bring Speech to Text forward. On macOS `drag_on_click_without_activating` in `windows.rs` sets `_setPreventsActivation:`; a plain `NSWindow` drops the public non-activating style mask.
 - **Never block the main thread.** Sync Tauri commands, tray menu building and setup run on it. No subprocesses, network calls or waits on the Whisper lock there; the hardware ID is read once and cached for that reason.
 - **Free the local model before exit.** ggml's Metal backend asserts at process exit if a model is still loaded. `RunEvent::Exit` unloads it.
+- **Keep the model comparison diagram up to date.** Whenever you add, replace, or re-benchmark a speech-to-text model (or its pricing/speed changes), update `docs/models-benchmark.json` and run `python3 scripts/render-model-chart.py` to regenerate `docs/model-comparison.svg`.
 - **Nothing personal in the repo.** The dictionary, recordings, keys and models live in the user's data folder, never in the repository.

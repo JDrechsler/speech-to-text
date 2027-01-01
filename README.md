@@ -20,16 +20,24 @@ You choose where the speech is turned into text: **privately on your own compute
 
 Coming from version 1? See [Upgrading from version 1](#upgrading-from-version-1-the-swift-mac-app).
 
+## Model comparison
+
+<p align="center">
+  <img src="docs/model-comparison.svg" width="960" alt="Speech-to-text models compared by price, speed, accuracy and language across EN, DE, ES and mixed speech">
+</p>
+
+Generated from [docs/models-benchmark.json](docs/models-benchmark.json) via `python3 scripts/render-model-chart.py` whenever a model is added or re-benchmarked.
+
 ## Where does my voice go?
 
 | Engine | Where your audio goes | What you need |
 |---|---|---|
 | 🔒 **Cohere Transcribe 2** (on this computer) | **Nowhere.** It is transcribed on your computer and works without internet. | A one-time model download in Settings (335 MB to 2.35 GB) |
-| ☁️ **MAI-Transcribe-2.5** | Uploaded to **Microsoft Azure** | Your own Azure Speech key and endpoint |
-| ☁️ **Scribe v3** | Uploaded to **ElevenLabs** | Your own ElevenLabs API key |
-| ☁️ **Universal-3.5 Pro** | Uploaded to **AssemblyAI** | Your own AssemblyAI API key |
-| ☁️ **GPT Transcribe** | Uploaded to **OpenAI** (OpenAI does not train on API audio) | Your own OpenAI API key |
-| ☁️ **Step-Audio 3 ASR** | Uploaded to **StepFun** (servers in the US; StepFun may use recordings to improve its models) | Your own StepFun API key |
+| ☁️ **MAI-Transcribe 2.5** | Uploaded to **Microsoft** via OpenRouter (ZDR) | Your own OpenRouter API key |
+| ☁️ **Scribe v3** | Uploaded to **ElevenLabs** via OpenRouter (ZDR) | Your own OpenRouter API key |
+| ☁️ **Universal-3.6 Pro (Sync)** | Uploaded to **AssemblyAI** via OpenRouter (ZDR) | Your own OpenRouter API key |
+| ☁️ **GPT Transcribe** | Uploaded to **OpenAI** via OpenRouter | Your own OpenRouter API key |
+| ☁️ **Step-Audio 3 ASR** | Uploaded to **StepFun** via OpenRouter | Your own OpenRouter API key |
 
 How you can tell at a glance:
 

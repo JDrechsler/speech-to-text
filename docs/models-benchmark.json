@@ -1,0 +1,115 @@
+{
+  "updated": "2027-01-01",
+  "benchmark": {
+    "clips": 40,
+    "minutes": 13.8,
+    "words": 1836,
+    "hardware": "Apple M3 Max (Metal, Q8_0)",
+    "cloudRoute": "OpenRouter"
+  },
+  "models": [
+    {
+      "id": "local",
+      "name": "Cohere Transcribe 2",
+      "provider": "Cohere",
+      "mode": "offline",
+      "pricePerHour": 0.0,
+      "p50Seconds": 0.22,
+      "werPct": 0.54,
+      "languages": {
+        "en": "great",
+        "de": "great",
+        "es": "great",
+        "mixed": "great"
+      },
+      "keyterms": false,
+      "bestFor": "Default · Free, fastest & private"
+    },
+    {
+      "id": "mai",
+      "name": "MAI-Transcribe 2.5",
+      "provider": "Microsoft",
+      "mode": "cloud_zdr",
+      "pricePerHour": 0.1,
+      "p50Seconds": 0.42,
+      "werPct": 0.27,
+      "languages": {
+        "en": "great",
+        "de": "great",
+        "es": "great",
+        "mixed": "great"
+      },
+      "keyterms": true,
+      "bestFor": "Best cloud value & keyterms"
+    },
+    {
+      "id": "openai",
+      "name": "GPT Transcribe",
+      "provider": "OpenAI",
+      "mode": "cloud",
+      "pricePerHour": 0.27,
+      "p50Seconds": 0.86,
+      "werPct": 0.22,
+      "languages": {
+        "en": "great",
+        "de": "great",
+        "es": "great",
+        "mixed": "great"
+      },
+      "keyterms": true,
+      "bestFor": "Highest raw accuracy"
+    },
+    {
+      "id": "scribe",
+      "name": "Scribe v3",
+      "provider": "ElevenLabs",
+      "mode": "cloud_zdr",
+      "pricePerHour": 0.25,
+      "priceLabel": "$0.20–0.25",
+      "p50Seconds": 0.83,
+      "werPct": 0.44,
+      "languages": {
+        "en": "great",
+        "de": "great",
+        "es": "great",
+        "mixed": "great"
+      },
+      "keyterms": true,
+      "bestFor": "90+ languages & ZDR fallback"
+    },
+    {
+      "id": "assembly",
+      "name": "Universal-3.6 Pro",
+      "provider": "AssemblyAI",
+      "mode": "cloud_zdr",
+      "pricePerHour": 0.3,
+      "p50Seconds": 0.25,
+      "werPct": 0.49,
+      "languages": {
+        "en": "great",
+        "de": "great",
+        "es": "good",
+        "mixed": "good"
+      },
+      "keyterms": true,
+      "bestFor": "Fastest cloud sync"
+    },
+    {
+      "id": "stepfun",
+      "name": "Step-Audio 3 ASR",
+      "provider": "StepFun",
+      "mode": "cloud",
+      "pricePerHour": 0.4,
+      "p50Seconds": 0.9,
+      "werPct": 0.76,
+      "languages": {
+        "en": "great",
+        "de": "none",
+        "es": "good",
+        "mixed": "limited"
+      },
+      "keyterms": false,
+      "bestFor": "EN / ES / CJK (no German)"
+    }
+  ]
+}
