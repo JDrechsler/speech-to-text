@@ -62,7 +62,7 @@ impl Engine {
         Engine::Stepfun,
     ];
 
-    /// Cloud engines exported to `engines.json` for JD-Key MacLink sync.
+    /// Cloud engines exported to `engines.json` for local companion apps.
     pub const PHONE_CATALOG: [Engine; 4] = [
         Engine::Mai,
         Engine::Assembly,
@@ -253,8 +253,8 @@ pub fn all_credential_fields() -> impl Iterator<Item = CredentialField> {
     std::iter::once(OPENROUTER_KEY)
 }
 
-/// Build the version 2 `engines.json` manifest consumed by JD-Key's phone-link
-/// relay so both apps share one cloud STT catalog AND the active local engine.
+/// Build the version 2 `engines.json` manifest so local companion apps can
+/// share the cloud STT catalog and active local engine metadata.
 pub fn manifest_json(local_model: &LocalModel) -> String {
     let entries: Vec<Value> = Engine::PHONE_CATALOG
         .into_iter()
@@ -295,8 +295,8 @@ pub fn manifest_json(local_model: &LocalModel) -> String {
         .expect("engine manifest serializes")
 }
 
-/// Export `engines.json` to the app data directory so JD-Key's MacLink relay
-/// always serves the exact cloud and local catalog defined here.
+/// Export `engines.json` to the app data directory so local companion apps
+/// always see the exact cloud and local catalog defined here.
 pub fn export_manifest(local_model: &LocalModel) {
     let dir = paths::support_dir();
     if fs::create_dir_all(&dir).is_ok() {

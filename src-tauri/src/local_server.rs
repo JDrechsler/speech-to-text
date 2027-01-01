@@ -19,9 +19,9 @@ pub fn configured_port() -> u16 {
         .unwrap_or(DEFAULT_PORT)
 }
 
-/// Start a loopback-only HTTP server so companion tools on this computer
-/// (such as JD-Key's authenticated MacLink relay) can reuse the exact same
-/// downloaded Cohere Transcribe 2 model and idle unload lifecycle.
+/// Start a loopback-only HTTP server so local companion apps on this computer
+/// can reuse the exact same downloaded Cohere Transcribe 2 model and idle
+/// unload lifecycle.
 pub fn start(state: Shared) {
     let port = configured_port();
     tauri::async_runtime::spawn(async move {

@@ -4,7 +4,7 @@
 
 - Replaced the offline Whisper engine with Cohere Transcribe 2 (running natively through transcribe.cpp with Metal on Apple Silicon), delivering much higher accuracy, faster transcription, and seamless code-switching across 14 languages.
 - All four offline models in Settings are now downloadable Cohere Transcribe 2 models, from the compact 335 MB Nano model up to the recommended 2.35 GB 8-bit model.
-- Added a built-in loopback transcription endpoint so companion tools on the same computer (like JD-Key's MacLink relay) can reuse the downloaded offline model automatically without running a separate server.
+- Added a built-in loopback transcription endpoint so local companion apps on the same computer can reuse the downloaded offline model automatically without running a separate server.
 
 ## 2.4.0
 
