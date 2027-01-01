@@ -12,6 +12,7 @@
       "id": "local",
       "name": "Cohere Transcribe 2",
       "provider": "Cohere",
+      "tagline": "No custom word list · Default",
       "mode": "offline",
       "pricePerHour": 0.0,
       "p50Seconds": 0.22,
@@ -29,6 +30,7 @@
       "id": "mai",
       "name": "MAI-Transcribe 2.5",
       "provider": "Microsoft",
+      "tagline": "Microsoft · Learns custom names",
       "mode": "cloud_zdr",
       "pricePerHour": 0.1,
       "p50Seconds": 0.42,
@@ -43,9 +45,29 @@
       "bestFor": "Best cloud value & keyterms"
     },
     {
+      "id": "scribe",
+      "name": "Scribe v3",
+      "provider": "ElevenLabs",
+      "tagline": "ElevenLabs · 90+ languages + names",
+      "mode": "cloud_zdr",
+      "pricePerHour": 0.25,
+      "priceLabel": "20–25¢",
+      "p50Seconds": 0.83,
+      "werPct": 0.44,
+      "languages": {
+        "en": "great",
+        "de": "great",
+        "es": "great",
+        "mixed": "great"
+      },
+      "keyterms": true,
+      "bestFor": "90+ languages & ZDR fallback"
+    },
+    {
       "id": "openai",
       "name": "GPT Transcribe",
       "provider": "OpenAI",
+      "tagline": "OpenAI · Highest accuracy + names",
       "mode": "cloud",
       "pricePerHour": 0.27,
       "p50Seconds": 0.86,
@@ -60,27 +82,10 @@
       "bestFor": "Highest raw accuracy"
     },
     {
-      "id": "scribe",
-      "name": "Scribe v3",
-      "provider": "ElevenLabs",
-      "mode": "cloud_zdr",
-      "pricePerHour": 0.25,
-      "priceLabel": "$0.20–0.25",
-      "p50Seconds": 0.83,
-      "werPct": 0.44,
-      "languages": {
-        "en": "great",
-        "de": "great",
-        "es": "great",
-        "mixed": "great"
-      },
-      "keyterms": true,
-      "bestFor": "90+ languages & ZDR fallback"
-    },
-    {
       "id": "assembly",
       "name": "Universal-3.6 Pro",
       "provider": "AssemblyAI",
+      "tagline": "AssemblyAI · Fastest cloud + names",
       "mode": "cloud_zdr",
       "pricePerHour": 0.3,
       "p50Seconds": 0.25,
@@ -98,6 +103,7 @@
       "id": "stepfun",
       "name": "Step-Audio 3 ASR",
       "provider": "StepFun",
+      "tagline": "StepFun · Great for Asian languages",
       "mode": "cloud",
       "pricePerHour": 0.4,
       "p50Seconds": 0.9,

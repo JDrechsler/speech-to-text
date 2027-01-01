@@ -1,217 +1,149 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="780" viewBox="0 0 960 780" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" style="font-variant-numeric: tabular-nums">
-<title id="title">Speech-to-text models compared by price, speed, accuracy and language</title>
-<desc id="desc">Cohere Transcribe 2: Free per hour, 0.22 s median, 0.54% word error rate, EN great, DE great, ES great, Mixed great; MAI-Transcribe 2.5: $0.10 per hour, 0.42 s median, 0.27% word error rate, EN great, DE great, ES great, Mixed great; GPT Transcribe: $0.27 per hour, 0.86 s median, 0.22% word error rate, EN great, DE great, ES great, Mixed great; Scribe v3: $0.20–0.25 per hour, 0.83 s median, 0.44% word error rate, EN great, DE great, ES great, Mixed great; Universal-3.6 Pro: $0.30 per hour, 0.25 s median, 0.49% word error rate, EN great, DE great, ES good, Mixed good; Step-Audio 3 ASR: $0.40 per hour, 0.90 s median, 0.76% word error rate, EN great, DE none, ES good, Mixed limited</desc>
-<rect x="0.5" y="0.5" width="959.0" height="779.0" rx="14" fill="#141a24" stroke="#3a4557"/>
-<text x="32.0" y="46.0" font-size="23" font-weight="700" fill="#f4f7fb" text-anchor="start">Speech-to-text models compared</text>
-<text x="32.0" y="69.0" font-size="13" font-weight="400" fill="#98a4b5" text-anchor="start">40 real dictation clips (13.8 min, 1,836 words), offline on Apple M3 Max (Metal, Q8_0), cloud via OpenRouter</text>
-<rect x="32.0" y="90.0" width="215.0" height="142.0" rx="10" fill="#1c2431"/>
-<text x="48.0" y="115.0" font-size="12.5" font-weight="600" fill="#c3ccd9" text-anchor="start">Lowest price</text>
-<text x="48.0" y="148.0" font-size="28" font-weight="700" fill="#f4f7fb" text-anchor="start">Free</text>
-<circle cx="52.0" cy="165.5" r="4" fill="#00a888"/>
-<text x="63.0" y="170.0" font-size="13.5" font-weight="600" fill="#f4f7fb" text-anchor="start">Cohere Transcribe 2</text>
-<line x1="48.0" y1="184" x2="231.0" y2="184" stroke="#3a4557"/>
-<text x="48.0" y="201.0" font-size="11" font-weight="400" fill="#98a4b5" text-anchor="start">Best in the cloud</text>
-<circle cx="52.0" cy="214.0" r="3.5" fill="#338ced"/>
-<text x="63.0" y="218.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">MAI-Transcribe 2.5</text>
-<text x="231.0" y="218.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="end">$0.10</text>
-<rect x="259.0" y="90.0" width="215.0" height="142.0" rx="10" fill="#1c2431"/>
-<text x="275.0" y="115.0" font-size="12.5" font-weight="600" fill="#c3ccd9" text-anchor="start">Fastest</text>
-<text x="275.0" y="148.0" font-size="28" font-weight="700" fill="#f4f7fb" text-anchor="start">0.22 s<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">median</tspan></text>
-<circle cx="279.0" cy="165.5" r="4" fill="#00a888"/>
-<text x="290.0" y="170.0" font-size="13.5" font-weight="600" fill="#f4f7fb" text-anchor="start">Cohere Transcribe 2</text>
-<line x1="275.0" y1="184" x2="458.0" y2="184" stroke="#3a4557"/>
-<text x="275.0" y="201.0" font-size="11" font-weight="400" fill="#98a4b5" text-anchor="start">Best in the cloud</text>
-<circle cx="279.0" cy="214.0" r="3.5" fill="#338ced"/>
-<text x="290.0" y="218.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Universal-3.6 Pro</text>
-<text x="458.0" y="218.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="end">0.25 s</text>
-<rect x="486.0" y="90.0" width="215.0" height="142.0" rx="10" fill="#1c2431"/>
-<text x="502.0" y="115.0" font-size="12.5" font-weight="600" fill="#c3ccd9" text-anchor="start">Most accurate</text>
-<text x="502.0" y="148.0" font-size="28" font-weight="700" fill="#f4f7fb" text-anchor="start">0.22%<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">word errors</tspan></text>
-<circle cx="506.0" cy="165.5" r="4" fill="#e76624"/>
-<text x="517.0" y="170.0" font-size="13.5" font-weight="600" fill="#f4f7fb" text-anchor="start">GPT Transcribe</text>
-<line x1="502.0" y1="184" x2="685.0" y2="184" stroke="#3a4557"/>
-<text x="502.0" y="201.0" font-size="11" font-weight="400" fill="#98a4b5" text-anchor="start">Best offline</text>
-<circle cx="506.0" cy="214.0" r="3.5" fill="#00a888"/>
-<text x="517.0" y="218.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Cohere Transcribe 2</text>
-<text x="685.0" y="218.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="end">0.54%</text>
-<rect x="713.0" y="90.0" width="215.0" height="142.0" rx="10" fill="#1c2431"/>
-<text x="729.0" y="115.0" font-size="12.5" font-weight="600" fill="#c3ccd9" text-anchor="start">EN, DE, ES and mixed</text>
-<text x="729.0" y="148.0" font-size="28" font-weight="700" fill="#f4f7fb" text-anchor="start">4 of 6<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">models</tspan></text>
-<text x="729.0" y="170.0" font-size="13.5" font-weight="600" fill="#f4f7fb" text-anchor="start">Excellent in all four</text>
-<line x1="729.0" y1="184" x2="912.0" y2="184" stroke="#3a4557"/>
-<text x="729.0" y="201.0" font-size="11" font-weight="400" fill="#98a4b5" text-anchor="start">Cheapest of these</text>
-<circle cx="733.0" cy="214.0" r="3.5" fill="#00a888"/>
-<text x="744.0" y="218.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Cohere Transcribe 2</text>
-<text x="912.0" y="218.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="end">Free</text>
-<text x="32.0" y="272.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="start">Model</text>
-<text x="286.0" y="272.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="start">Price<tspan dx="6" font-size="11" font-weight="400" fill="#98a4b5">$ per hour</tspan></text>
-<text x="459.4" y="272.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="start">Speed<tspan dx="6" font-size="11" font-weight="400" fill="#98a4b5">median wait</tspan></text>
-<text x="599.9" y="272.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="start">Word error rate</text>
-<text x="763.5" y="272.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle">EN</text>
-<text x="810.5" y="272.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle">DE</text>
-<text x="857.5" y="272.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle">ES</text>
-<text x="904.5" y="272.0" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle">Mixed</text>
-<line x1="32" y1="284.0" x2="928" y2="284.0" stroke="#2a3444"/>
-<circle cx="37.0" cy="305.0" r="5" fill="#00a888"/>
-<text x="50.0" y="309.5" font-size="13" font-weight="700" fill="#f4f7fb" text-anchor="start">Offline<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">private and free, audio never leaves your computer</tspan></text>
-<text x="50.0" y="341.0" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="start">Cohere Transcribe 2<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">Cohere</tspan></text>
-<text x="50.0" y="358.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Default · Free, fastest &amp; private</text>
-<rect x="279.0" y="332.0" width="45.0" height="22.0" rx="6" fill="#00a888" fill-opacity="0.2" stroke="#00a888"/>
-<text x="286.0" y="347.5" font-size="13" font-weight="700" fill="#f4f7fb" text-anchor="start">Free</text>
-<rect x="374.1" y="339.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="452.4" y="332.0" width="55.2" height="22.0" rx="6" fill="#00a888" fill-opacity="0.2" stroke="#00a888"/>
-<text x="459.4" y="347.5" font-size="13" font-weight="700" fill="#f4f7fb" text-anchor="start">0.22 s</text>
-<rect x="514.6" y="339.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="514.6" y="339.0" width="15.0" height="8.0" rx="4" fill="#00a888"/>
-<text x="599.9" y="347.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.54%</text>
-<rect x="654.7" y="339.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="654.7" y="339.0" width="43.5" height="8.0" rx="4" fill="#00a888"/>
-<circle cx="753.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="763.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="773.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="800.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="810.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="820.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="847.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="857.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="867.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="894.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="904.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="914.5" cy="343.0" r="3.5" fill="#f4f7fb"/>
-<line x1="32" y1="376.0" x2="928" y2="376.0" stroke="#2a3444"/>
-<circle cx="37.0" cy="397.0" r="5" fill="#338ced"/>
-<text x="50.0" y="401.5" font-size="13" font-weight="700" fill="#f4f7fb" text-anchor="start">Cloud, zero data retention<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">provider keeps no audio (ZDR)</tspan></text>
-<text x="50.0" y="433.0" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="start">MAI-Transcribe 2.5<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">Microsoft</tspan></text>
-<text x="50.0" y="450.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Best cloud value &amp; keyterms</text>
-<text x="286.0" y="439.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">$0.10</text>
-<rect x="374.1" y="431.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="374.1" y="431.0" width="15.3" height="8.0" rx="4" fill="#338ced"/>
-<text x="459.4" y="439.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.42 s</text>
-<rect x="514.6" y="431.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="514.6" y="431.0" width="28.6" height="8.0" rx="4" fill="#338ced"/>
-<text x="599.9" y="439.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.27%</text>
-<rect x="654.7" y="431.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="654.7" y="431.0" width="21.8" height="8.0" rx="4" fill="#338ced"/>
-<circle cx="753.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="763.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="773.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="800.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="810.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="820.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="847.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="857.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="867.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="894.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="904.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="914.5" cy="435.0" r="3.5" fill="#f4f7fb"/>
-<text x="50.0" y="483.0" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="start">Scribe v3<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">ElevenLabs</tspan></text>
-<text x="50.0" y="500.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">90+ languages &amp; ZDR fallback</text>
-<text x="286.0" y="489.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">$0.20–0.25</text>
-<rect x="374.1" y="481.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="374.1" y="481.0" width="38.3" height="8.0" rx="4" fill="#338ced"/>
-<text x="459.4" y="489.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.83 s</text>
-<rect x="514.6" y="481.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="514.6" y="481.0" width="56.5" height="8.0" rx="4" fill="#338ced"/>
-<text x="599.9" y="489.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.44%</text>
-<rect x="654.7" y="481.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="654.7" y="481.0" width="35.5" height="8.0" rx="4" fill="#338ced"/>
-<circle cx="753.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="763.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="773.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="800.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="810.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="820.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="847.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="857.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="867.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="894.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="904.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="914.5" cy="485.0" r="3.5" fill="#f4f7fb"/>
-<text x="50.0" y="533.0" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="start">Universal-3.6 Pro<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">AssemblyAI</tspan></text>
-<text x="50.0" y="550.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Fastest cloud sync</text>
-<text x="286.0" y="539.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">$0.30</text>
-<rect x="374.1" y="531.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="374.1" y="531.0" width="46.0" height="8.0" rx="4" fill="#338ced"/>
-<text x="459.4" y="539.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.25 s</text>
-<rect x="514.6" y="531.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="514.6" y="531.0" width="17.0" height="8.0" rx="4" fill="#338ced"/>
-<text x="599.9" y="539.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.49%</text>
-<rect x="654.7" y="531.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="654.7" y="531.0" width="39.5" height="8.0" rx="4" fill="#338ced"/>
-<circle cx="753.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="763.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="773.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="800.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="810.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="820.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="847.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="857.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="867.5" cy="535.0" r="3" fill="none" stroke="#98a4b5"/>
-<circle cx="894.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="904.5" cy="535.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="914.5" cy="535.0" r="3" fill="none" stroke="#98a4b5"/>
-<line x1="32" y1="568.0" x2="928" y2="568.0" stroke="#2a3444"/>
-<circle cx="37.0" cy="589.0" r="5" fill="#e76624"/>
-<text x="50.0" y="593.5" font-size="13" font-weight="700" fill="#f4f7fb" text-anchor="start">Cloud, standard<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">provider&#x27;s normal data policy applies</tspan></text>
-<text x="50.0" y="625.0" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="start">GPT Transcribe<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">OpenAI</tspan></text>
-<text x="50.0" y="642.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Highest raw accuracy</text>
-<text x="286.0" y="631.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">$0.27</text>
-<rect x="374.1" y="623.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="374.1" y="623.0" width="41.4" height="8.0" rx="4" fill="#e76624"/>
-<text x="459.4" y="631.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.86 s</text>
-<rect x="514.6" y="623.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="514.6" y="623.0" width="58.6" height="8.0" rx="4" fill="#e76624"/>
-<rect x="592.9" y="616.0" width="54.8" height="22.0" rx="6" fill="#e76624" fill-opacity="0.2" stroke="#e76624"/>
-<text x="599.9" y="631.5" font-size="13" font-weight="700" fill="#f4f7fb" text-anchor="start">0.22%</text>
-<rect x="654.7" y="623.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="654.7" y="623.0" width="17.7" height="8.0" rx="4" fill="#e76624"/>
-<circle cx="753.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="763.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="773.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="800.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="810.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="820.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="847.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="857.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="867.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="894.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="904.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="914.5" cy="627.0" r="3.5" fill="#f4f7fb"/>
-<text x="50.0" y="675.0" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="start">Step-Audio 3 ASR<tspan dx="8" font-size="12" font-weight="400" fill="#98a4b5">StepFun</tspan></text>
-<text x="50.0" y="692.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">EN / ES / CJK (no German)</text>
-<text x="286.0" y="681.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">$0.40</text>
-<rect x="374.1" y="673.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="374.1" y="673.0" width="61.3" height="8.0" rx="4" fill="#e76624"/>
-<text x="459.4" y="681.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.90 s</text>
-<rect x="514.6" y="673.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="514.6" y="673.0" width="61.3" height="8.0" rx="4" fill="#e76624"/>
-<text x="599.9" y="681.5" font-size="13" font-weight="500" fill="#c3ccd9" text-anchor="start">0.76%</text>
-<rect x="654.7" y="673.0" width="61.3" height="8.0" rx="4" fill="#263041"/>
-<rect x="654.7" y="673.0" width="61.3" height="8.0" rx="4" fill="#e76624"/>
-<circle cx="753.5" cy="677.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="763.5" cy="677.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="773.5" cy="677.0" r="3.5" fill="#f4f7fb"/>
-<text x="810.5" y="681.5" font-size="12" font-weight="500" fill="#98a4b5" text-anchor="middle">None</text>
-<circle cx="847.5" cy="677.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="857.5" cy="677.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="867.5" cy="677.0" r="3" fill="none" stroke="#98a4b5"/>
-<circle cx="894.5" cy="677.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="904.5" cy="677.0" r="3" fill="none" stroke="#98a4b5"/>
-<circle cx="914.5" cy="677.0" r="3" fill="none" stroke="#98a4b5"/>
-<line x1="32" y1="710.0" x2="928" y2="710.0" stroke="#2a3444"/>
-<circle cx="36.0" cy="730.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="46.0" cy="730.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="56.0" cy="730.0" r="3.5" fill="#f4f7fb"/>
-<text x="64.0" y="734.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Excellent</text>
-<circle cx="143.1" cy="730.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="153.1" cy="730.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="163.1" cy="730.0" r="3" fill="none" stroke="#98a4b5"/>
-<text x="171.1" y="734.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Good</text>
-<circle cx="224.6" cy="730.0" r="3.5" fill="#f4f7fb"/>
-<circle cx="234.6" cy="730.0" r="3" fill="none" stroke="#98a4b5"/>
-<circle cx="244.6" cy="730.0" r="3" fill="none" stroke="#98a4b5"/>
-<text x="252.6" y="734.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="start">Limited</text>
-<text x="928.0" y="734.0" font-size="12" font-weight="400" fill="#c3ccd9" text-anchor="end">Shorter bars are better. Outlined values are the best in their column.</text>
-<text x="32.0" y="756.0" font-size="12" font-weight="400" fill="#98a4b5" text-anchor="start">One wrong word in 1,836 is 0.05%, so small accuracy gaps are only a few words.</text>
-<text x="928.0" y="756.0" font-size="12" font-weight="400" fill="#98a4b5" text-anchor="end">Updated 2027-01-01</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="800" viewBox="0 0 960 800" role="img" aria-label="Beginner-friendly guide to choosing a voice engine" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect x="0.5" y="0.5" width="959" height="799" rx="18" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+  <text x="36" y="48" font-size="24" font-weight="800" fill="#0f172a">Which voice engine should you pick?</text>
+  <text x="36" y="72" font-size="13.5" fill="#475569">A plain-English guide to price, speed, accuracy, and privacy across English, German, Spanish &amp; mixed speech.</text>
+  <text x="924" y="46" font-size="11.5" fill="#94a3b8" text-anchor="end">Updated 2027-01-01</text>
+  <rect x="36" y="94" width="286" height="148" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="52" y="108" width="146" height="22" rx="11" fill="#059669"/>
+  <text x="125" y="123" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">BEST FOR MOST PEOPLE</text>
+  <text x="52" y="156" font-size="19" font-weight="800" fill="#064e3b">Cohere Transcribe 2</text>
+  <text x="52" y="177" font-size="12.5" font-weight="600" fill="#047857">Free · Instant (0.22s) · 100% Private</text>
+  <text x="52" y="199" font-size="12" fill="#334155">Runs right on your computer — works offline,</text>
+  <text x="52" y="216" font-size="12" fill="#334155">no account needed, great in EN / DE / ES.</text>
+  <rect x="337" y="94" width="286" height="148" rx="14" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.2"/>
+  <rect x="353" y="108" width="138" height="22" rx="11" fill="#0284c7"/>
+  <text x="422" y="123" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">BEST CLOUD + NAMES</text>
+  <text x="353" y="156" font-size="19" font-weight="800" fill="#0c4a6e">MAI-Transcribe 2.5</text>
+  <text x="353" y="177" font-size="12.5" font-weight="600" fill="#0369a1">10¢ / hr · Very fast (0.4s) · Deletes audio</text>
+  <text x="353" y="199" font-size="12" fill="#334155">Almost zero typos (99.7%) and learns your</text>
+  <text x="353" y="216" font-size="12" fill="#334155">custom names &amp; jargon for pennies an hour.</text>
+  <rect x="638" y="94" width="286" height="148" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="654" y="108" width="122" height="22" rx="11" fill="#475569"/>
+  <text x="715" y="123" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">SPECIALIST PICKS</text>
+  <text x="654" y="156" font-size="17" font-weight="800" fill="#0f172a">Scribe v3 · GPT Transcribe</text>
+  <text x="654" y="177" font-size="12.5" font-weight="600" fill="#475569">20–27¢ / hr · Under 1 s</text>
+  <text x="654" y="199" font-size="12" fill="#334155">Pick Scribe v3 if you speak 90+ languages,</text>
+  <text x="654" y="216" font-size="12" fill="#334155">or GPT Transcribe for max raw accuracy.</text>
+  <text x="36" y="276" font-size="15.5" font-weight="700" fill="#0f172a">All 6 voice engines side by side</text>
+  <text x="924" y="276" font-size="12" fill="#64748b" text-anchor="end">Every engine gets over 99% of words right</text>
+  <rect x="36" y="290" width="888" height="34" rx="8" fill="#f1f5f9"/>
+  <text x="52" y="311" font-size="11.5" font-weight="700" fill="#475569">ENGINE</text>
+  <text x="278" y="311" font-size="11.5" font-weight="700" fill="#475569">PRIVACY</text>
+  <text x="488" y="311" font-size="11.5" font-weight="700" fill="#475569" text-anchor="end">COST / HR</text>
+  <text x="536" y="311" font-size="11.5" font-weight="700" fill="#475569">SPEED</text>
+  <text x="668" y="311" font-size="11.5" font-weight="700" fill="#475569">ACCURACY</text>
+  <text x="794" y="311" font-size="11.5" font-weight="700" fill="#475569">LANGUAGES</text>
+  <rect x="36" y="332" width="888" height="62" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="52" y="357" font-size="14.5" font-weight="700" fill="#064e3b">Cohere Transcribe 2</text>
+  <text x="52" y="376" font-size="11.5" fill="#047857">No custom word list · Default</text>
+  <rect x="278" y="348" width="132" height="24" rx="12" fill="#d1fae5"/>
+  <text x="344" y="364" font-size="11.5" font-weight="700" fill="#065f46" text-anchor="middle">On your computer</text>
+  <text x="488" y="365" font-size="15" font-weight="800" fill="#059669" text-anchor="end">Free</text>
+  <text x="536" y="356" font-size="12.5" font-weight="700" fill="#064e3b">Instant (0.22s)</text>
+  <rect x="536" y="364" width="15" height="6" rx="3" fill="#10b981"/>
+  <rect x="554" y="364" width="15" height="6" rx="3" fill="#10b981"/>
+  <rect x="572" y="364" width="15" height="6" rx="3" fill="#10b981"/>
+  <rect x="590" y="364" width="15" height="6" rx="3" fill="#10b981"/>
+  <rect x="608" y="364" width="15" height="6" rx="3" fill="#10b981"/>
+  <text x="668" y="357" font-size="13.5" font-weight="700" fill="#0f172a">99.5%</text>
+  <text x="668" y="375" font-size="11" fill="#64748b">~5 typos / 1k words</text>
+  <rect x="794" y="350" width="28" height="22" rx="6" fill="#059669"/><text x="808" y="365" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">EN</text>
+  <rect x="826" y="350" width="28" height="22" rx="6" fill="#059669"/><text x="840" y="365" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">DE</text>
+  <rect x="858" y="350" width="28" height="22" rx="6" fill="#059669"/><text x="872" y="365" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ES</text>
+  <rect x="890" y="350" width="28" height="22" rx="6" fill="#059669"/><text x="904" y="365" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Mix</text>
+  <rect x="36" y="402" width="888" height="62" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="52" y="427" font-size="14.5" font-weight="700" fill="#0f172a">MAI-Transcribe 2.5</text>
+  <text x="52" y="446" font-size="11.5" fill="#64748b">Microsoft · Learns custom names</text>
+  <rect x="278" y="418" width="132" height="24" rx="12" fill="#e0f2fe"/>
+  <text x="344" y="434" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">Cloud · deletes audio</text>
+  <text x="488" y="435" font-size="14.5" font-weight="700" fill="#0284c7" text-anchor="end">10¢</text>
+  <text x="536" y="426" font-size="12.5" font-weight="600" fill="#0f172a">Very fast (0.4s)</text>
+  <rect x="536" y="434" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="554" y="434" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="572" y="434" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="590" y="434" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="608" y="434" width="15" height="6" rx="3" fill="#e2e8f0"/>
+  <text x="668" y="427" font-size="13.5" font-weight="700" fill="#0f172a">99.7%</text>
+  <text x="668" y="445" font-size="11" fill="#64748b">~3 typos / 1k words</text>
+  <rect x="794" y="420" width="28" height="22" rx="6" fill="#059669"/><text x="808" y="435" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">EN</text>
+  <rect x="826" y="420" width="28" height="22" rx="6" fill="#059669"/><text x="840" y="435" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">DE</text>
+  <rect x="858" y="420" width="28" height="22" rx="6" fill="#059669"/><text x="872" y="435" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ES</text>
+  <rect x="890" y="420" width="28" height="22" rx="6" fill="#059669"/><text x="904" y="435" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Mix</text>
+  <rect x="36" y="472" width="888" height="62" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="52" y="497" font-size="14.5" font-weight="700" fill="#0f172a">Scribe v3</text>
+  <text x="52" y="516" font-size="11.5" fill="#64748b">ElevenLabs · 90+ languages + names</text>
+  <rect x="278" y="488" width="132" height="24" rx="12" fill="#e0f2fe"/>
+  <text x="344" y="504" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">Cloud · deletes audio</text>
+  <text x="488" y="505" font-size="14" font-weight="700" fill="#334155" text-anchor="end">20–25¢</text>
+  <text x="536" y="496" font-size="12.5" font-weight="600" fill="#0f172a">Quick (0.8s)</text>
+  <rect x="536" y="504" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="554" y="504" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="572" y="504" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="590" y="504" width="15" height="6" rx="3" fill="#e2e8f0"/>
+  <rect x="608" y="504" width="15" height="6" rx="3" fill="#e2e8f0"/>
+  <text x="668" y="497" font-size="13.5" font-weight="700" fill="#0f172a">99.6%</text>
+  <text x="668" y="515" font-size="11" fill="#64748b">~4 typos / 1k words</text>
+  <rect x="794" y="490" width="28" height="22" rx="6" fill="#059669"/><text x="808" y="505" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">EN</text>
+  <rect x="826" y="490" width="28" height="22" rx="6" fill="#059669"/><text x="840" y="505" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">DE</text>
+  <rect x="858" y="490" width="28" height="22" rx="6" fill="#059669"/><text x="872" y="505" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ES</text>
+  <rect x="890" y="490" width="28" height="22" rx="6" fill="#059669"/><text x="904" y="505" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Mix</text>
+  <rect x="36" y="542" width="888" height="62" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="52" y="567" font-size="14.5" font-weight="700" fill="#0f172a">GPT Transcribe</text>
+  <text x="52" y="586" font-size="11.5" fill="#64748b">OpenAI · Highest accuracy + names</text>
+  <rect x="278" y="558" width="132" height="24" rx="12" fill="#fef3c7"/>
+  <text x="344" y="574" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">Cloud · normal policy</text>
+  <text x="488" y="575" font-size="14" font-weight="700" fill="#334155" text-anchor="end">27¢</text>
+  <text x="536" y="566" font-size="12.5" font-weight="600" fill="#0f172a">Quick (0.9s)</text>
+  <rect x="536" y="574" width="15" height="6" rx="3" fill="#d97706"/>
+  <rect x="554" y="574" width="15" height="6" rx="3" fill="#d97706"/>
+  <rect x="572" y="574" width="15" height="6" rx="3" fill="#d97706"/>
+  <rect x="590" y="574" width="15" height="6" rx="3" fill="#e2e8f0"/>
+  <rect x="608" y="574" width="15" height="6" rx="3" fill="#e2e8f0"/>
+  <text x="668" y="567" font-size="13.5" font-weight="800" fill="#059669">99.8%</text>
+  <text x="668" y="585" font-size="11" fill="#64748b">~2 typos / 1k words</text>
+  <rect x="794" y="560" width="28" height="22" rx="6" fill="#059669"/><text x="808" y="575" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">EN</text>
+  <rect x="826" y="560" width="28" height="22" rx="6" fill="#059669"/><text x="840" y="575" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">DE</text>
+  <rect x="858" y="560" width="28" height="22" rx="6" fill="#059669"/><text x="872" y="575" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ES</text>
+  <rect x="890" y="560" width="28" height="22" rx="6" fill="#059669"/><text x="904" y="575" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Mix</text>
+  <rect x="36" y="612" width="888" height="62" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="52" y="637" font-size="14.5" font-weight="700" fill="#0f172a">Universal-3.6 Pro</text>
+  <text x="52" y="656" font-size="11.5" fill="#64748b">AssemblyAI · Fastest cloud + names</text>
+  <rect x="278" y="628" width="132" height="24" rx="12" fill="#e0f2fe"/>
+  <text x="344" y="644" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">Cloud · deletes audio</text>
+  <text x="488" y="645" font-size="14" font-weight="700" fill="#334155" text-anchor="end">30¢</text>
+  <text x="536" y="636" font-size="12.5" font-weight="700" fill="#0284c7">Instant (0.25s)</text>
+  <rect x="536" y="644" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="554" y="644" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="572" y="644" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="590" y="644" width="15" height="6" rx="3" fill="#0284c7"/>
+  <rect x="608" y="644" width="15" height="6" rx="3" fill="#0284c7"/>
+  <text x="668" y="637" font-size="13.5" font-weight="700" fill="#0f172a">99.5%</text>
+  <text x="668" y="655" font-size="11" fill="#64748b">~5 typos / 1k words</text>
+  <rect x="794" y="630" width="28" height="22" rx="6" fill="#059669"/><text x="808" y="645" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">EN</text>
+  <rect x="826" y="630" width="28" height="22" rx="6" fill="#059669"/><text x="840" y="645" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">DE</text>
+  <rect x="858" y="630" width="28" height="22" rx="6" fill="#38bdf8"/><text x="872" y="645" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ES</text>
+  <rect x="890" y="630" width="28" height="22" rx="6" fill="#38bdf8"/><text x="904" y="645" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Mix</text>
+  <rect x="36" y="682" width="888" height="62" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="52" y="707" font-size="14.5" font-weight="700" fill="#0f172a">Step-Audio 3 ASR</text>
+  <text x="52" y="726" font-size="11.5" fill="#64748b">StepFun · Great for Asian languag…</text>
+  <rect x="278" y="698" width="132" height="24" rx="12" fill="#fef3c7"/>
+  <text x="344" y="714" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">Cloud · normal policy</text>
+  <text x="488" y="715" font-size="14" font-weight="700" fill="#334155" text-anchor="end">40¢</text>
+  <text x="536" y="706" font-size="12.5" font-weight="600" fill="#0f172a">Quick (0.9s)</text>
+  <rect x="536" y="714" width="15" height="6" rx="3" fill="#d97706"/>
+  <rect x="554" y="714" width="15" height="6" rx="3" fill="#d97706"/>
+  <rect x="572" y="714" width="15" height="6" rx="3" fill="#d97706"/>
+  <rect x="590" y="714" width="15" height="6" rx="3" fill="#e2e8f0"/>
+  <rect x="608" y="714" width="15" height="6" rx="3" fill="#e2e8f0"/>
+  <text x="668" y="707" font-size="13.5" font-weight="700" fill="#0f172a">99.2%</text>
+  <text x="668" y="725" font-size="11" fill="#64748b">~8 typos / 1k words</text>
+  <rect x="794" y="700" width="28" height="22" rx="6" fill="#059669"/><text x="808" y="715" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">EN</text>
+  <rect x="826" y="700" width="28" height="22" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="840" y="715" font-size="11" font-weight="600" fill="#94a3b8" text-anchor="middle">—</text>
+  <rect x="858" y="700" width="28" height="22" rx="6" fill="#38bdf8"/><text x="872" y="715" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ES</text>
+  <rect x="890" y="700" width="28" height="22" rx="6" fill="#f59e0b"/><text x="904" y="715" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Mix</text>
+  <rect x="36" y="762" width="12" height="12" rx="3" fill="#059669"/><text x="53" y="772" font-size="11.5" fill="#475569">Excellent</text>
+  <rect x="118" y="762" width="12" height="12" rx="3" fill="#38bdf8"/><text x="135" y="772" font-size="11.5" fill="#475569">Good</text>
+  <rect x="180" y="762" width="12" height="12" rx="3" fill="#f59e0b"/><text x="197" y="772" font-size="11.5" fill="#475569">Limited</text>
+  <rect x="252" y="762" width="12" height="12" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/><text x="269" y="772" font-size="11.5" fill="#475569">Not supported</text>
+  <text x="924" y="772" font-size="11.5" fill="#64748b" text-anchor="end">Measured on 40 real dictations (1,836 words) · 10¢/hr ≈ 1¢ for 6 minutes of talking</text>
 </svg>
