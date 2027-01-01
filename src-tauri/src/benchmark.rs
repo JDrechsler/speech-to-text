@@ -8,11 +8,11 @@ use serde_json::json;
 
 use crate::cloud::{self, CloudRequest};
 use crate::engines::Engine;
-use crate::whisper::{self, LocalWhisper};
+use crate::local::LocalTranscriber;
 use crate::{dictionary, models, settings};
 
 struct Engines {
-    whisper: LocalWhisper,
+    local: LocalTranscriber,
     runtime: tokio::runtime::Runtime,
     settings: settings::Settings,
     dictionary: Vec<String>,
@@ -22,10 +22,9 @@ struct Engines {
 impl Engines {
     fn transcribe(&self, engine: Engine, wav: &Path, seconds: f64) -> Result<String, String> {
         match engine {
-            Engine::Whisper => {
-                let model = models::selected(self.settings.whisper_model.as_deref()).path();
-                let prompt = whisper::vocabulary_prompt(&self.dictionary);
-                self.whisper.transcribe(wav, &model, &self.settings.whisper_language, prompt.as_deref())
+            Engine::Local => {
+                let model = models::selected(self.settings.local_model.as_deref()).path();
+                self.local.transcribe(wav, &model, &self.settings.local_language)
             }
             _ => {
                 let request = CloudRequest {
@@ -84,7 +83,7 @@ fn benchmark_engines_on_recordings() {
     let wanted = engines_from_env("BENCH_ENGINES");
     assert!(!wanted.is_empty(), "set BENCH_ENGINES");
     let engines = Engines {
-        whisper: LocalWhisper::default(),
+        local: LocalTranscriber::default(),
         runtime: tokio::runtime::Runtime::new().unwrap(),
         settings: settings::load(),
         dictionary: dictionary::terms(),
@@ -118,7 +117,6 @@ fn benchmark_engines_on_recordings() {
             writeln!(log, "{row}").unwrap();
             println!("{} {recording} {seconds:.1}s -> {elapsed:.2}s {}", engine.id(), if result.is_ok() { "ok" } else { "ERROR" });
         }
-        engines.whisper.unload();
+        engines.local.unload();
     }
 }
-

@@ -3,12 +3,15 @@ use std::fs;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::local_server;
+use crate::models::LocalModel;
 use crate::paths;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Engine {
-    Whisper,
+    #[serde(alias = "whisper")]
+    Local,
     Mai,
     Scribe,
     Assembly,
@@ -51,7 +54,7 @@ pub struct EngineInfo {
 
 impl Engine {
     pub const ALL: [Engine; 6] = [
-        Engine::Whisper,
+        Engine::Local,
         Engine::Mai,
         Engine::Assembly,
         Engine::Scribe,
@@ -68,12 +71,12 @@ impl Engine {
     ];
 
     pub fn is_local(self) -> bool {
-        self == Engine::Whisper
+        self == Engine::Local
     }
 
     pub fn openrouter_model(self) -> Option<&'static str> {
         match self {
-            Engine::Whisper => None,
+            Engine::Local => None,
             Engine::Mai => Some("microsoft/mai-transcribe-2.5"),
             Engine::Assembly => Some("assemblyai/universal-3-6-pro"),
             Engine::Scribe => Some("elevenlabs/scribe-v3"),
@@ -87,13 +90,13 @@ impl Engine {
             Engine::Assembly => "assembly",
             Engine::Scribe => "scribe",
             Engine::Openai => "openai",
-            Engine::Whisper | Engine::Mai | Engine::Stepfun => "auto",
+            Engine::Local | Engine::Mai | Engine::Stepfun => "auto",
         }
     }
 
     pub fn keyterm_limit(self) -> usize {
         match self {
-            Engine::Whisper | Engine::Stepfun => 0,
+            Engine::Local | Engine::Stepfun => 0,
             Engine::Mai | Engine::Assembly | Engine::Scribe | Engine::Openai => 100,
         }
     }
@@ -123,7 +126,7 @@ impl Engine {
 
     pub fn display_name(self) -> &'static str {
         match self {
-            Engine::Whisper => "Whisper",
+            Engine::Local => "Cohere Transcribe 2",
             Engine::Mai => "MAI-Transcribe 2.5",
             Engine::Assembly => "Universal-3.6 Pro (Sync)",
             Engine::Scribe => "Scribe v3",
@@ -134,7 +137,7 @@ impl Engine {
 
     pub fn provider(self) -> &'static str {
         match self {
-            Engine::Whisper => "whisper.cpp",
+            Engine::Local => "Cohere · transcribe.cpp",
             Engine::Mai => "Microsoft via OpenRouter",
             Engine::Assembly => "AssemblyAI via OpenRouter",
             Engine::Scribe => "ElevenLabs via OpenRouter",
@@ -145,7 +148,7 @@ impl Engine {
 
     pub fn short_name(self) -> &'static str {
         match self {
-            Engine::Whisper => "Whisper",
+            Engine::Local => "Cohere 2",
             Engine::Mai => "MAI 2.5",
             Engine::Assembly => "AssemblyAI 3.6",
             Engine::Scribe => "Scribe v3",
@@ -156,7 +159,7 @@ impl Engine {
 
     pub fn id(self) -> &'static str {
         match self {
-            Engine::Whisper => "whisper",
+            Engine::Local => "local",
             Engine::Mai => "mai",
             Engine::Scribe => "scribe",
             Engine::Assembly => "assembly",
@@ -166,6 +169,9 @@ impl Engine {
     }
 
     pub fn from_id(id: &str) -> Option<Engine> {
+        if id == "whisper" {
+            return Some(Engine::Local);
+        }
         Engine::ALL.into_iter().find(|engine| engine.id() == id)
     }
 
@@ -179,9 +185,9 @@ impl Engine {
 
     pub fn summary(self) -> &'static str {
         match self {
-            Engine::Whisper => "OpenAI's open Whisper model running on your own computer. Works without internet.",
+            Engine::Local => "Cohere's open Transcribe 2 model running on your own computer. 14 languages with code-switching. Works without internet.",
             Engine::Mai => "~$0.10/hr · ~0.4 s · auto EN/DE/ES · ZDR · uploads audio via OpenRouter.",
-            Engine::Assembly => "~$0.30/hr · ~0.25 s · fastest & best mixed speech · ZDR · uploads audio via OpenRouter.",
+            Engine::Assembly => "~$0.30/hr · ~0.25 s · fastest sync · ZDR · uploads audio via OpenRouter.",
             Engine::Scribe => "~$0.25/hr · ~0.5 s · 90+ languages · ZDR · uploads audio via OpenRouter.",
             Engine::Openai => "~$0.27/hr · multilingual · uploads audio via OpenRouter.",
             Engine::Stepfun => "StepFun via OpenRouter (no German). Uploads audio via OpenRouter.",
@@ -216,9 +222,9 @@ impl Engine {
         }
     }
 
-    pub fn history_label(self, whisper_model_id: &str) -> String {
+    pub fn history_label(self, local_model_id: &str) -> String {
         match self {
-            Engine::Whisper => format!("whisper-{whisper_model_id}"),
+            Engine::Local => local_model_id.to_string(),
             Engine::Mai => "mai-transcribe-2.5".into(),
             Engine::Assembly => "assemblyai-universal-3.6-pro".into(),
             Engine::Scribe => "scribe-v3".into(),
@@ -248,8 +254,8 @@ pub fn all_credential_fields() -> impl Iterator<Item = CredentialField> {
 }
 
 /// Build the version 2 `engines.json` manifest consumed by JD-Key's phone-link
-/// relay so both apps share one OpenRouter STT model catalog.
-pub fn manifest_json() -> String {
+/// relay so both apps share one cloud STT catalog AND the active local engine.
+pub fn manifest_json(local_model: &LocalModel) -> String {
     let entries: Vec<Value> = Engine::PHONE_CATALOG
         .into_iter()
         .map(|engine| {
@@ -275,22 +281,33 @@ pub fn manifest_json() -> String {
             obj
         })
         .collect();
-    serde_json::to_string_pretty(&json!({ "version": 2, "engines": entries }))
+    let local = json!({
+        "id": "local",
+        "name": Engine::Local.display_name(),
+        "provider": format!("Cohere · on {THIS_DEVICE}"),
+        "summary": format!("Free · offline · 14 languages with code-switching · {}", local_model.name),
+        "model": local_model.id,
+        "modelName": local_model.name,
+        "installed": local_model.is_installed(),
+        "port": local_server::configured_port(),
+    });
+    serde_json::to_string_pretty(&json!({ "version": 2, "engines": entries, "local": local }))
         .expect("engine manifest serializes")
 }
 
-/// Export `engines.json` to the app data directory on startup so JD-Key's
-/// MacLink relay always serves the exact catalog defined here.
-pub fn export_manifest() {
+/// Export `engines.json` to the app data directory so JD-Key's MacLink relay
+/// always serves the exact cloud and local catalog defined here.
+pub fn export_manifest(local_model: &LocalModel) {
     let dir = paths::support_dir();
     if fs::create_dir_all(&dir).is_ok() {
-        let _ = fs::write(paths::engines_manifest_file(), manifest_json());
+        let _ = fs::write(paths::engines_manifest_file(), manifest_json(local_model));
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models;
 
     #[test]
     fn only_engines_that_take_a_language_list_use_spoken_languages() {
@@ -299,8 +316,16 @@ mod tests {
     }
 
     #[test]
-    fn manifest_exports_version_2_openrouter_catalog() {
-        let parsed: Value = serde_json::from_str(&manifest_json()).unwrap();
+    fn legacy_whisper_engine_deserializes_to_local() {
+        let parsed: Engine = serde_json::from_str(r#""whisper""#).unwrap();
+        assert_eq!(parsed, Engine::Local);
+        assert_eq!(Engine::from_id("whisper"), Some(Engine::Local));
+        assert_eq!(Engine::from_id("local"), Some(Engine::Local));
+    }
+
+    #[test]
+    fn manifest_exports_version_2_cloud_and_local_catalog() {
+        let parsed: Value = serde_json::from_str(&manifest_json(models::recommended())).unwrap();
         assert_eq!(parsed["version"], 2);
         let engines = parsed["engines"].as_array().unwrap();
         assert_eq!(engines[0]["id"], "mai");
@@ -313,5 +338,8 @@ mod tests {
         assert_eq!(engines[2]["id"], "scribe");
         assert_eq!(engines[2]["model"], "elevenlabs/scribe-v3");
         assert_eq!(engines[2]["languageMode"], "scribe");
+        assert_eq!(parsed["local"]["id"], "local");
+        assert_eq!(parsed["local"]["name"], "Cohere Transcribe 2");
+        assert_eq!(parsed["local"]["model"], "cohere-2-q8_0");
     }
 }

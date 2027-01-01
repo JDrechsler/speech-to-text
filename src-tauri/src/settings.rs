@@ -10,8 +10,10 @@ use crate::paths;
 pub struct Settings {
     pub engine: Engine,
     pub last_cloud_engine: Option<Engine>,
-    pub whisper_model: Option<String>,
-    pub whisper_language: String,
+    #[serde(alias = "whisperModel")]
+    pub local_model: Option<String>,
+    #[serde(alias = "whisperLanguage")]
+    pub local_language: String,
     pub stepfun_language: String,
     pub spoken_languages: Vec<String>,
     pub azure_endpoint: Option<String>,
@@ -23,10 +25,10 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            engine: Engine::Whisper,
+            engine: Engine::Local,
             last_cloud_engine: None,
-            whisper_model: None,
-            whisper_language: "auto".into(),
+            local_model: None,
+            local_language: "auto".into(),
             stepfun_language: "en".into(),
             spoken_languages: Vec::new(),
             azure_endpoint: None,
@@ -77,8 +79,8 @@ fn imported_from_mac_app() -> Option<Settings> {
     Some(Settings {
         engine: engine("enginePreference").unwrap_or(defaults.engine),
         last_cloud_engine: engine("lastCloudEngine"),
-        whisper_model: text("whisperModel"),
-        whisper_language: text("whisperLanguage").unwrap_or(defaults.whisper_language),
+        local_model: None,
+        local_language: text("whisperLanguage").unwrap_or(defaults.local_language),
         stepfun_language: text("stepFunLanguage").unwrap_or(defaults.stepfun_language),
         spoken_languages: Vec::new(),
         azure_endpoint: text("AZURE_SPEECH_ENDPOINT"),

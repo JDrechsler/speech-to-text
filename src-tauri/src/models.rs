@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use futures_util::StreamExt;
 use serde::Serialize;
@@ -12,46 +11,59 @@ use crate::paths;
 
 #[derive(Clone, Copy, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct WhisperModel {
+pub struct LocalModel {
     pub id: &'static str,
     pub name: &'static str,
     pub detail: &'static str,
     pub bytes: u64,
     pub is_recommended: bool,
+    #[serde(skip)]
+    pub repo: &'static str,
+    #[serde(skip)]
+    pub filename: &'static str,
 }
 
-pub const CATALOG: [WhisperModel; 4] = [
-    WhisperModel {
-        id: "base",
-        name: "Base",
-        detail: "Fastest and smallest. Fine for quick notes in clear English.",
-        bytes: 147_951_465,
+pub const CATALOG: [LocalModel; 4] = [
+    LocalModel {
+        id: "cohere-2-nano-q4_k_m",
+        name: "Cohere Transcribe 2 Nano (compact)",
+        detail: "Smallest and fastest 450M model. Good for tight memory or older computers.",
+        bytes: 334_728_224,
         is_recommended: false,
+        repo: "handy-computer/cohere-transcribe-2.0-nano-gguf",
+        filename: "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
     },
-    WhisperModel {
-        id: "small",
-        name: "Small",
-        detail: "Better accuracy, still quick on most computers.",
-        bytes: 487_601_967,
+    LocalModel {
+        id: "cohere-2-nano-q8_0",
+        name: "Cohere Transcribe 2 Nano",
+        detail: "Lightweight 450M model at full 8-bit quality across 14 languages.",
+        bytes: 527_797_280,
         is_recommended: false,
+        repo: "handy-computer/cohere-transcribe-2.0-nano-gguf",
+        filename: "cohere-transcribe-2.0-nano-Q8_0.gguf",
     },
-    WhisperModel {
-        id: "large-v3-turbo-q5_0",
-        name: "Large v3 Turbo (compact)",
-        detail: "Near-best accuracy in 99 languages at a third of the download.",
-        bytes: 574_041_195,
+    LocalModel {
+        id: "cohere-2-q4_k_m",
+        name: "Cohere Transcribe 2 (compact)",
+        detail: "Near-best 2B accuracy in 14 languages with code-switching at 60% of the size.",
+        bytes: 1_404_711_296,
+        is_recommended: false,
+        repo: "handy-computer/cohere-transcribe-2.0-gguf",
+        filename: "cohere-transcribe-2.0-Q4_K_M.gguf",
+    },
+    LocalModel {
+        id: "cohere-2-q8_0",
+        name: "Cohere Transcribe 2",
+        detail: "Best offline accuracy in 14 languages including mixed-language code-switching. Needs ~2.7 GB of memory while loaded.",
+        bytes: 2_352_361_856,
         is_recommended: true,
-    },
-    WhisperModel {
-        id: "large-v3-turbo",
-        name: "Large v3 Turbo",
-        detail: "Best accuracy. Needs about 2 GB of memory while it is loaded.",
-        bytes: 1_624_555_275,
-        is_recommended: false,
+        repo: "handy-computer/cohere-transcribe-2.0-gguf",
+        filename: "cohere-transcribe-2.0-Q8_0.gguf",
     },
 ];
 
-pub const LANGUAGES: [(&str, &str); 13] = [
+/// Languages supported by Cohere Transcribe 2 (plus automatic detection).
+pub const LANGUAGES: [(&str, &str); 15] = [
     ("auto", "Detect automatically"),
     ("en", "English"),
     ("de", "German"),
@@ -61,44 +73,66 @@ pub const LANGUAGES: [(&str, &str); 13] = [
     ("pt", "Portuguese"),
     ("nl", "Dutch"),
     ("pl", "Polish"),
+    ("el", "Greek"),
+    ("ar", "Arabic"),
+    ("zh", "Chinese"),
+    ("ja", "Japanese"),
+    ("ko", "Korean"),
+    ("vi", "Vietnamese"),
+];
+
+/// Cloud spoken-language picker list (includes extra languages supported by cloud engines).
+pub const SPOKEN_LANGUAGES: [(&str, &str); 16] = [
+    ("en", "English"),
+    ("de", "German"),
+    ("es", "Spanish"),
+    ("fr", "French"),
+    ("it", "Italian"),
+    ("pt", "Portuguese"),
+    ("nl", "Dutch"),
+    ("pl", "Polish"),
+    ("el", "Greek"),
     ("tr", "Turkish"),
     ("uk", "Ukrainian"),
-    ("ja", "Japanese"),
+    ("ar", "Arabic"),
     ("zh", "Chinese"),
+    ("ja", "Japanese"),
+    ("ko", "Korean"),
+    ("vi", "Vietnamese"),
 ];
 
 pub fn spoken_languages(chosen: &[String]) -> Vec<String> {
-    LANGUAGES
+    SPOKEN_LANGUAGES
         .iter()
         .map(|&(code, _)| code)
-        .filter(|&code| code != "auto" && chosen.iter().any(|picked| picked == code))
+        .filter(|&code| chosen.iter().any(|picked| picked == code))
         .map(String::from)
         .collect()
 }
 
-impl WhisperModel {
+impl LocalModel {
     pub fn path(&self) -> PathBuf {
-        paths::models_dir().join(format!("ggml-{}.bin", self.id))
+        paths::models_dir().join(self.filename)
     }
 
     pub fn is_installed(&self) -> bool {
         self.path().exists()
     }
 
-    fn download_url(&self) -> String {
-        format!("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-{}.bin", self.id)
+    pub fn download_url(&self) -> String {
+        format!("https://huggingface.co/{}/resolve/main/{}", self.repo, self.filename)
     }
 }
 
-pub fn find(id: &str) -> Option<&'static WhisperModel> {
+pub fn find(id: &str) -> Option<&'static LocalModel> {
     CATALOG.iter().find(|model| model.id == id)
 }
 
-pub fn recommended() -> &'static WhisperModel {
+pub fn recommended() -> &'static LocalModel {
     CATALOG.iter().find(|model| model.is_recommended).unwrap_or(&CATALOG[0])
 }
 
-pub fn selected(stored: Option<&str>) -> &'static WhisperModel {
+pub fn selected(stored: Option<&str>) -> &'static LocalModel {
     if let Some(model) = stored.and_then(find) {
         return model;
     }
@@ -118,11 +152,11 @@ pub struct Downloads {
 }
 
 impl Downloads {
-    pub fn is_running(&self, model: &WhisperModel) -> bool {
+    pub fn is_running(&self, model: &LocalModel) -> bool {
         self.cancelled.lock().unwrap().contains_key(model.id)
     }
 
-    pub fn cancel(&self, model: &WhisperModel) {
+    pub fn cancel(&self, model: &LocalModel) {
         if let Some(flag) = self.cancelled.lock().unwrap().get(model.id) {
             flag.store(true, Ordering::Relaxed);
         }
@@ -130,7 +164,7 @@ impl Downloads {
 
     pub async fn download(
         &self,
-        model: &'static WhisperModel,
+        model: &'static LocalModel,
         on_progress: impl FnMut(f64),
     ) -> Result<(), String> {
         let flag = Arc::new(AtomicBool::new(false));
@@ -142,7 +176,7 @@ impl Downloads {
 }
 
 async fn fetch(
-    model: &WhisperModel,
+    model: &LocalModel,
     cancelled: &AtomicBool,
     mut on_progress: impl FnMut(f64),
 ) -> Result<(), String> {
@@ -153,7 +187,7 @@ async fn fetch(
     if status != 200 {
         return Err(format!("Download failed (HTTP {status}). Try again later."));
     }
-    let partial = model.path().with_extension("bin.part");
+    let partial = model.path().with_extension("gguf.part");
     let mut file = tokio::fs::File::create(&partial)
         .await
         .map_err(|error| error.to_string())?;
@@ -184,7 +218,7 @@ async fn fetch(
         .map_err(|error| error.to_string())
 }
 
-pub fn delete(model: &WhisperModel) -> Result<(), String> {
+pub fn delete(model: &LocalModel) -> Result<(), String> {
     std::fs::remove_file(model.path()).map_err(|error| error.to_string())
 }
 
@@ -197,5 +231,12 @@ mod tests {
         let picked = vec!["es".to_string(), "auto".into(), "xx".into(), "en".into(), "de".into(), "es".into()];
         assert_eq!(spoken_languages(&picked), vec!["en", "de", "es"]);
         assert!(spoken_languages(&[]).is_empty());
+    }
+
+    #[test]
+    fn recommended_model_is_cohere_2_q8() {
+        let rec = recommended();
+        assert_eq!(rec.id, "cohere-2-q8_0");
+        assert!(rec.download_url().ends_with("/cohere-transcribe-2.0-Q8_0.gguf"));
     }
 }

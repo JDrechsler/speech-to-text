@@ -18,7 +18,7 @@
     type RewriteCatalog,
     type RewriteTargetInfo,
     type Settings,
-    type WhisperModel,
+    type LocalModel,
   } from "$lib/api";
   import Icon from "$lib/Icon.svelte";
   import AppProfilesSection from "$lib/settings/AppProfilesSection.svelte";
@@ -26,17 +26,18 @@
   import CredentialRow from "$lib/settings/CredentialRow.svelte";
   import EngineRow from "$lib/settings/EngineRow.svelte";
   import GeneralSection from "$lib/settings/GeneralSection.svelte";
+  import LocalDetails from "$lib/settings/LocalDetails.svelte";
   import RewriteSection from "$lib/settings/RewriteSection.svelte";
   import SpokenLanguages from "$lib/settings/SpokenLanguages.svelte";
-  import WhisperDetails from "$lib/settings/WhisperDetails.svelte";
 
   const PROFILE_SAVE_DELAY = 350;
 
   let settings = $state<Settings | null>(null);
   let engines = $state<EngineInfo[]>([]);
   let statuses = $state<EngineStatus[]>([]);
-  let models = $state<WhisperModel[]>([]);
-  let languages = $state<Language[]>([]);
+  let models = $state<LocalModel[]>([]);
+  let localLanguages = $state<Language[]>([]);
+  let cloudLanguages = $state<Language[]>([]);
   let saved = $state<string[]>([]);
   let general = $state<GeneralStatus | null>(null);
   let microphones = $state<Microphones>({ devices: [], systemDefault: null });
@@ -58,7 +59,7 @@
   let cloudKeyHelpUrl = $derived(cloudEngines[0]?.keyHelpUrl ?? null);
   let cloudPrivacyPolicyUrl = $derived(cloudEngines[0]?.privacyPolicyUrl ?? null);
   let hasCloudKey = $derived(cloudKeyField ? saved.includes(cloudKeyField.id) : false);
-  let whisper = $derived(engines.find((engine) => engine.isLocal));
+  let localEngine = $derived(engines.find((engine) => engine.isLocal));
   let currentNeedsSetup = $derived(
     statuses.find((status) => status.id === settings?.engine)?.setupHint !== null && statuses.length > 0,
   );
@@ -68,7 +69,7 @@
     return statuses.find((status) => status.id === id)?.setupHint === null;
   }
 
-  function whisperStatus(): string {
+  function localStatus(): string {
     const downloading = Object.values(progress);
     if (downloading.length > 0) return `Downloading ${Math.round(Math.max(...downloading) * 100)}%`;
     const selected = models.find((model) => model.isSelected);
@@ -79,7 +80,7 @@
     [settings, statuses, models, saved, general, microphones, targets] = await Promise.all([
       api.settings(),
       api.engineStatus(),
-      api.whisperModels(),
+      api.localModels(),
       api.savedCredentials(),
       api.generalStatus(),
       api.inputDevices(),
@@ -118,7 +119,7 @@
   async function chooseCloud(cloud: boolean) {
     settings = await api.useCloud(cloud);
     await reload();
-    if (settings && settings.engine === "whisper" && !isReady(settings.engine)) {
+    if (settings && settings.engine === "local" && !isReady(settings.engine)) {
       expanded[settings.engine] = true;
     }
   }
@@ -126,7 +127,7 @@
   async function select(id: EngineId) {
     settings = await api.setEngine(id);
     await reload();
-    if (id === "whisper" && !isReady(id)) expanded[id] = true;
+    if (id === "local" && !isReady(id)) expanded[id] = true;
   }
 
   function showLoadError(error: unknown) {
@@ -134,16 +135,17 @@
   }
 
   onMount(() => {
-    Promise.all([api.engines(), api.whisperLanguages(), api.rewriteCatalog()])
-      .then(([loadedEngines, loadedLanguages, loadedCatalog]) => {
+    Promise.all([api.engines(), api.localLanguages(), api.spokenLanguageCatalog(), api.rewriteCatalog()])
+      .then(([loadedEngines, loadedLocalLanguages, loadedCloudLanguages, loadedCatalog]) => {
         engines = loadedEngines;
-        languages = loadedLanguages;
+        localLanguages = loadedLocalLanguages;
+        cloudLanguages = loadedCloudLanguages;
         catalog = loadedCatalog;
       })
       .catch(showLoadError);
     reload()
       .then(() => {
-        if (settings && settings.engine === "whisper" && !isReady(settings.engine)) {
+        if (settings && settings.engine === "local" && !isReady(settings.engine)) {
           expanded[settings.engine] = true;
         }
       })
@@ -174,7 +176,7 @@
   });
 </script>
 
-{#if settings && general && catalog && profiles && whisper}
+{#if settings && general && catalog && profiles && localEngine}
   <main>
     <section class="section">
       <h2>Where your speech is transcribed</h2>
@@ -199,7 +201,7 @@
               <span class="warning-text"><Icon name="warning" size={12} /></span>
               {usesCloud
                 ? "Add your OpenRouter API key below to start dictating."
-                : "Download a Whisper model to start dictating."}
+                : "Download a Cohere Transcribe 2 model to start dictating."}
             </p>
           {/if}
         </div>
@@ -238,20 +240,20 @@
           {/each}
         {:else}
           <EngineRow
-            engine={whisper}
+            engine={localEngine}
             selected
             showsSelector={false}
-            ready={isReady(whisper.id) && Object.keys(progress).length === 0}
-            statusText={whisperStatus()}
-            bind:open={expanded[whisper.id]}
+            ready={isReady(localEngine.id) && Object.keys(progress).length === 0}
+            statusText={localStatus()}
+            bind:open={expanded[localEngine.id]}
           >
-            <WhisperDetails
+            <LocalDetails
               {models}
               bind:progress
               bind:failures
-              isEngineSelected={settings.engine === whisper.id}
-              language={settings.whisperLanguage}
-              {languages}
+              isEngineSelected={settings.engine === localEngine.id}
+              language={settings.localLanguage}
+              languages={localLanguages}
               onchange={reload}
             />
           </EngineRow>
@@ -260,7 +262,7 @@
     </section>
 
     {#if usesCloud}
-      <SpokenLanguages {settings} {languages} engines={cloudEngines} onchange={reload} />
+      <SpokenLanguages {settings} languages={cloudLanguages} engines={cloudEngines} onchange={reload} />
     {/if}
 
     <RewriteSection

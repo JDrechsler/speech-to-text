@@ -15,27 +15,27 @@ Do these in order and report what you did. Prefer the Settings window whenever t
 
    On macOS, sign local builds so Microphone and Accessibility survive rebuilds: `APPLE_SIGNING_IDENTITY="Apple Development: …" bun tauri build --bundles app`. Ask before replacing an installed copy; the user may be dictating with it.
 
-2. **Download an offline Whisper model.** Easiest: tell the user to click **Download** next to *Large v3 Turbo (compact)* in Settings. To do it yourself, download into the models folder with the exact file name the app expects, then select it in Settings:
+2. **Download an offline Cohere Transcribe 2 model.** Easiest: tell the user to click **Download** next to *Cohere Transcribe 2* in Settings. To do it yourself, download into the models folder with the exact file name the app expects, then select it in Settings:
    ```bash
    MODELS="$HOME/Library/Application Support/SpeechToText/models"
    mkdir -p "$MODELS"
-   curl -L --fail -o "$MODELS/ggml-large-v3-turbo-q5_0.bin" \
-     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+   curl -L --fail -o "$MODELS/cohere-transcribe-2.0-Q8_0.gguf" \
+     https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/main/cohere-transcribe-2.0-Q8_0.gguf
    ```
    The data folder is `~/Library/Application Support/SpeechToText` on macOS, `%APPDATA%\SpeechToText` on Windows and `~/.local/share/SpeechToText` on Linux. Model ids, file names and byte sizes are listed in `CATALOG` in `src-tauri/src/models.rs`. A file whose size does not match the catalog is a broken download.
 
-3. **Cloud engines (only if the user wants one).** Never ask the user to paste an API key into the chat. Keys are entered in Settings and saved to `api-keys.enc` in the data folder, encrypted with a key derived from this computer's hardware ID; there is no command-line way to add one. The Azure endpoint is not secret and lives in `settings.json` as `azureEndpoint`. The engine is `settings.json` → `engine`: `whisper`, `mai`, `scribe`, `assembly`, `openai` or `stepfun`. Quit the app before editing `settings.json`.
+3. **Cloud engines (only if the user wants one).** Never ask the user to paste an API key into the chat. Keys are entered in Settings and saved to `api-keys.enc` in the data folder, encrypted with a key derived from this computer's hardware ID; there is no command-line way to add one. The engine is `settings.json` → `engine`: `local`, `mai`, `scribe`, `assembly`, `openai` or `stepfun` (`whisper` is accepted as a legacy alias for `local`). Quit the app before editing `settings.json`.
 
 4. **Permissions** cannot be granted from the terminal. On macOS, tell the user to allow Microphone on the first recording and Accessibility when asked (needed for auto-paste).
 
-Always tell the user which engine is active and whether it uploads audio. Whisper never does; every cloud engine uploads each recording to its provider.
+Always tell the user which engine is active and whether it uploads audio. Cohere Transcribe 2 (local) never does; every cloud engine uploads each recording to its provider.
 
 ## Layout
 
 | Path | Responsibility |
 |---|---|
-| `src-tauri/src/engines.rs` | The engine list: names, provider, local vs cloud, required credentials |
-| `src-tauri/src/models.rs`, `whisper.rs` | Whisper model catalog and downloads; in-process whisper.cpp that loads on the hotkey and unloads after 5 idle minutes |
+| `src-tauri/src/engines.rs` | The engine list: names, provider, local vs cloud, required credentials, `engines.json` export |
+| `src-tauri/src/models.rs`, `local.rs`, `local_server.rs` | Cohere Transcribe 2 GGUF catalog and downloads; in-process `transcribe.cpp` that loads on the hotkey and unloads after 5 idle minutes; loopback HTTP `/inference` server on `127.0.0.1:8771` |
 | `src-tauri/src/cloud/` | One file per cloud provider, plus the retry policy |
 | `src-tauri/src/session.rs`, `state.rs` | Recording state machine: recorder → overlay → engine → rewrite → paste and history |
 | `src-tauri/src/rewrite/`, `profiles/` | Optional rewrite step with a model the user adds, and per-app profiles |
@@ -55,7 +55,7 @@ bun run check                                           # svelte-check, 0 errors
 bun tauri build --bundles app                           # full bundle, installs nothing
 ```
 
-`SPEECH_TO_TEXT_TEST_WAV=clip.wav cargo test --manifest-path src-tauri/Cargo.toml --lib -- --include-ignored` also runs a real Whisper transcription.
+`SPEECH_TO_TEXT_TEST_WAV=clip.wav cargo test --manifest-path src-tauri/Cargo.toml --lib -- --include-ignored` also runs a real Cohere Transcribe 2 transcription.
 
 ## Releasing
 
@@ -70,9 +70,5 @@ bun tauri build --bundles app                           # full bundle, installs 
 - **Audio is never lost.** The recorder writes to disk while recording; never move transcription before the file is closed.
 - **The overlay never activates the app.** Paste goes to whichever app is frontmost, so a click or drag on the overlay must not bring Speech to Text forward. On macOS `drag_on_click_without_activating` in `windows.rs` sets `_setPreventsActivation:`; a plain `NSWindow` drops the public non-activating style mask.
 - **Never block the main thread.** Sync Tauri commands, tray menu building and setup run on it. No subprocesses, network calls or waits on the Whisper lock there; the hardware ID is read once and cached for that reason.
-- **The Whisper prompt is fake preceding transcript, not an instruction.** Whisper continues whatever text the prompt looks like. A glossary-style prompt reads like a meeting transcript's cast list and makes Whisper invent speaker labels. Keep the first-person dictation framing in `vocabulary_prompt`.
-- **MAI-Transcribe-2 rejects more than 50 phrases** with HTTP 400, so `cloud/mai.rs` caps the dictionary at 50.
-- **StepFun's Step-Audio 3 ASR is not OpenAI-compatible.** It takes base64 audio in JSON on `/v1/audio/asr/sse` and answers with server-sent events; the transcript is the `text` of the `transcript.text.done` event. It has no language detection and no German. Its `hotwords` field is only documented for the China endpoint, so the dictionary is not sent.
-- **The dictionary is never sent to rewrite models.** A model once pasted the word list back instead of the dictation.
-- **Free the Whisper context before exit.** ggml's Metal backend asserts at process exit if a model is still loaded. `RunEvent::Exit` unloads it.
+- **Free the local model before exit.** ggml's Metal backend asserts at process exit if a model is still loaded. `RunEvent::Exit` unloads it.
 - **Nothing personal in the repo.** The dictionary, recordings, keys and models live in the user's data folder, never in the repository.

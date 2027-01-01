@@ -94,7 +94,7 @@ fn active_profile(app_name: Option<&str>, style: RewriteStyle, rewriter: Option<
     ActiveProfile {
         app_name: app_name.map(String::from),
         has_app_profile: app_name.is_some(),
-        engine: Engine::Whisper,
+        engine: Engine::Local,
         style,
         rewriter,
         custom_instructions: String::new(),

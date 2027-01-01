@@ -74,16 +74,16 @@ fn app_profile_overrides_the_defaults() {
         ..styled_app("com.tinyspeck.slackmacgap", "Slack", RewriteStyle::Chat)
     }];
 
-    let slack = settings.resolve(settings.apps.first(), Some("Slack"), Engine::Whisper);
+    let slack = settings.resolve(settings.apps.first(), Some("Slack"), Engine::Local);
     assert!(slack.has_app_profile);
     assert_eq!(slack.engine, Engine::Scribe);
     assert_eq!(slack.style, RewriteStyle::Chat);
     assert_eq!(slack.rewriter, Some(model.clone()));
     assert_eq!(slack.context_line().as_deref(), Some("Slack · Chat message"));
 
-    let mail = settings.resolve(None, Some("Mail"), Engine::Whisper);
+    let mail = settings.resolve(None, Some("Mail"), Engine::Local);
     assert!(!mail.has_app_profile);
-    assert_eq!(mail.engine, Engine::Whisper);
+    assert_eq!(mail.engine, Engine::Local);
     assert_eq!(mail.style, RewriteStyle::Cleanup);
     assert_eq!(mail.rewriter, Some(model));
     assert_eq!(mail.context_line().as_deref(), Some("Clean up"));
@@ -92,12 +92,12 @@ fn app_profile_overrides_the_defaults() {
 #[test]
 fn no_profile_and_no_style_shows_no_context_line() {
     let settings = ProfileSettings::default();
-    let profile = settings.resolve(None, Some("Notes"), Engine::Whisper);
+    let profile = settings.resolve(None, Some("Notes"), Engine::Local);
     assert!(!profile.rewrites());
     assert_eq!(profile.context_line(), None);
 
     let notes = AppProfile::new("com.apple.Notes", "Notes");
-    let profile = settings.resolve(Some(&notes), Some("Notes"), Engine::Whisper);
+    let profile = settings.resolve(Some(&notes), Some("Notes"), Engine::Local);
     assert_eq!(profile.context_line().as_deref(), Some("Notes · No rewrite"));
 }
 
@@ -107,9 +107,9 @@ fn custom_style_without_instructions_does_not_rewrite() {
         default_style: RewriteStyle::Custom,
         ..ProfileSettings::default()
     };
-    assert!(!settings.resolve(None, None, Engine::Whisper).rewrites());
+    assert!(!settings.resolve(None, None, Engine::Local).rewrites());
     settings.default_custom_instructions = "Translate to English.".into();
-    assert!(settings.resolve(None, None, Engine::Whisper).rewrites());
+    assert!(settings.resolve(None, None, Engine::Local).rewrites());
 }
 
 #[test]
@@ -126,9 +126,9 @@ fn custom_app_style_uses_the_apps_own_instructions() {
         custom_instructions: "Ignored".into(),
         ..styled_app("com.apple.mail", "Mail", RewriteStyle::Email)
     };
-    let own = settings.resolve(Some(&ghostty), None, Engine::Whisper);
+    let own = settings.resolve(Some(&ghostty), None, Engine::Local);
     assert_eq!(own.custom_instructions, "Answer as a shell command.");
-    let shared = settings.resolve(Some(&mail), None, Engine::Whisper);
+    let shared = settings.resolve(Some(&mail), None, Engine::Local);
     assert_eq!(shared.custom_instructions, "Translate to English.");
 }
 
@@ -145,7 +145,7 @@ fn deleted_model_falls_back_to_the_default_rewriter() {
         rewriter_id: Some("gone".into()),
         ..AppProfile::new("com.apple.mail", "Mail")
     };
-    let profile = settings.resolve(Some(&orphan), Some("Mail"), Engine::Whisper);
+    let profile = settings.resolve(Some(&orphan), Some("Mail"), Engine::Local);
     assert_eq!(profile.rewriter, Some(model));
 }
 
@@ -159,7 +159,7 @@ fn a_mac_app_default_of_apple_intelligence_falls_back_to_the_first_model() {
     };
     assert_eq!(settings.default_rewriter(), Some(&model));
     assert_eq!(settings.model(None), None);
-    assert_eq!(ProfileSettings::default().resolve(None, None, Engine::Whisper).rewriter, None);
+    assert_eq!(ProfileSettings::default().resolve(None, None, Engine::Local).rewriter, None);
 }
 
 #[test]

@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-export type EngineId = "whisper" | "mai" | "scribe" | "assembly" | "stepfun" | "openai";
+export type EngineId = "local" | "mai" | "scribe" | "assembly" | "stepfun" | "openai";
 export type Phase = "idle" | "recording" | "finishing";
 
 export interface Badge {
@@ -19,8 +19,8 @@ export interface OverlayState {
 export interface Settings {
   engine: EngineId;
   lastCloudEngine: EngineId | null;
-  whisperModel: string | null;
-  whisperLanguage: string;
+  localModel: string | null;
+  localLanguage: string;
   stepfunLanguage: string;
   spokenLanguages: string[];
   azureEndpoint: string | null;
@@ -53,7 +53,7 @@ export interface EngineStatus {
   setupHint: string | null;
 }
 
-export interface WhisperModel {
+export interface LocalModel {
   id: string;
   name: string;
   detail: string;
@@ -190,17 +190,18 @@ export const api = {
   engines: () => invoke<EngineInfo[]>("engine_catalog"),
   engineStatus: () => invoke<EngineStatus[]>("engine_status"),
   setEngine: (engine: EngineId) => invoke<Settings>("set_engine", { engine }),
-  setWhisperLanguage: (language: string) => invoke<Settings>("set_whisper_language", { language }),
+  setLocalLanguage: (language: string) => invoke<Settings>("set_local_language", { language }),
   setStepfunLanguage: (language: string) => invoke<Settings>("set_stepfun_language", { language }),
   setSpokenLanguages: (languages: string[]) => invoke<Settings>("set_spoken_languages", { languages }),
   setMicrophone: (microphone: string | null) => invoke<Settings>("set_microphone", { microphone }),
   setPauseMedia: (enabled: boolean) => invoke<Settings>("set_pause_media", { enabled }),
-  whisperModels: () => invoke<WhisperModel[]>("whisper_models"),
-  whisperLanguages: () => invoke<Language[]>("whisper_languages"),
-  selectWhisperModel: (id: string) => invoke<Settings>("select_whisper_model", { id }),
-  downloadWhisperModel: (id: string) => invoke<void>("download_whisper_model", { id }),
-  cancelWhisperDownload: (id: string) => invoke<void>("cancel_whisper_download", { id }),
-  deleteWhisperModel: (id: string) => invoke<void>("delete_whisper_model", { id }),
+  localModels: () => invoke<LocalModel[]>("local_models"),
+  localLanguages: () => invoke<Language[]>("local_languages"),
+  spokenLanguageCatalog: () => invoke<Language[]>("spoken_language_catalog"),
+  selectLocalModel: (id: string) => invoke<Settings>("select_local_model", { id }),
+  downloadLocalModel: (id: string) => invoke<void>("download_local_model", { id }),
+  cancelLocalDownload: (id: string) => invoke<void>("cancel_local_download", { id }),
+  deleteLocalModel: (id: string) => invoke<void>("delete_local_model", { id }),
   savedCredentials: () => invoke<string[]>("saved_credentials"),
   saveCredential: (id: string, value: string) => invoke<void>("save_credential", { id, value }),
   removeCredential: (id: string) => invoke<void>("remove_credential", { id }),
@@ -236,7 +237,8 @@ export const api = {
 };
 
 const HISTORY_LABEL_PREFIXES: [string, EngineId][] = [
-  ["whisper", "whisper"],
+  ["cohere", "local"],
+  ["whisper", "local"],
   ["mai", "mai"],
   ["scribe", "scribe"],
   ["assemblyai", "assembly"],

@@ -1,6 +1,6 @@
 [package]
 name = "speech-to-text"
-version = "2.4.0"
+version = "2.5.0"
 description = "Free, open-source dictation for macOS, Windows and Linux"
 authors = ["Johannes Drechsler"]
 license = "MIT"
@@ -28,7 +28,7 @@ futures-util = "0.3"
 cpal = "0.18"
 hound = "3.5"
 rubato = "0.16"
-whisper-rs = "0.16"
+transcribe-cpp = { version = "0.6.0", default-features = false }
 aes-gcm = "0.10"
 hkdf = "0.12"
 sha2 = "0.10"
@@ -42,7 +42,7 @@ chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-whisper-rs = { version = "0.16", features = ["metal"] }
+transcribe-cpp = { version = "0.6.0", features = ["metal"] }
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSString", "NSError", "NSArray", "NSDictionary", "NSAttributedString", "NSEnumerator"] }
 objc2-app-kit = { version = "0.3", features = ["NSWorkspace", "NSRunningApplication", "NSApplication", "NSWindow", "NSResponder", "NSMenu", "NSMenuItem", "NSColor", "NSFont", "NSAttributedString"] }

@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 use std::time::Duration;
 
 use chrono::Utc;
@@ -21,10 +21,9 @@ use crate::rewrite::{self, RewriteError};
 use crate::settings::Settings;
 use crate::state::{self, Phase, Shared};
 use crate::tray;
-use crate::whisper;
 use crate::windows;
 
-const WHISPER_IDLE_UNLOAD: Duration = Duration::from_secs(5 * 60);
+const LOCAL_IDLE_UNLOAD: Duration = Duration::from_secs(5 * 60);
 const ERROR_PAUSE: Duration = Duration::from_secs(3);
 const NOTICE_PAUSE: Duration = Duration::from_millis(1500);
 
@@ -99,7 +98,7 @@ fn start(app: &AppHandle, state: &Shared) {
         return;
     }
     if profile.engine.is_local() {
-        preload_whisper(state);
+        preload_local(state);
     } else {
         cloud::warm_connection(profile.engine);
     }
@@ -171,11 +170,11 @@ fn discard(recorder: Recorder) {
     let _ = std::fs::remove_file(path);
 }
 
-fn preload_whisper(state: &Shared) {
+fn preload_local(state: &Shared) {
     let state = state.clone();
     std::thread::spawn(move || {
-        let model = state.whisper_model().path();
-        let _ = state.whisper.load(&model);
+        let model = state.local_model().path();
+        let _ = state.local.load(&model);
     });
 }
 
@@ -199,7 +198,7 @@ async fn finish(app: &AppHandle) {
     media::resume(&state.media);
 
     let engine = profile.engine;
-    let label = engine.history_label(state.whisper_model().id);
+    let label = engine.history_label(state.local_model().id);
     let status_app = app.clone();
     let transcription = transcribe_file(&state, engine, &path, duration, move |status| {
         state::set_status(&status_app, status)
@@ -250,7 +249,7 @@ async fn finish(app: &AppHandle) {
     windows::hide_overlay(app);
     become_idle(app);
     if engine.is_local() {
-        schedule_whisper_unload(&state);
+        schedule_local_unload(&state);
     }
 }
 
@@ -266,11 +265,10 @@ pub async fn transcribe_file(
     if engine.is_local() {
         let state = state.clone();
         let wav: PathBuf = path.to_path_buf();
-        let model = state.whisper_model().path();
-        let language = settings.whisper_language.clone();
-        let prompt = whisper::vocabulary_prompt(&dictionary::terms());
+        let model = state.local_model().path();
+        let language = settings.local_language.clone();
         return tauri::async_runtime::spawn_blocking(move || {
-            state.whisper.transcribe(&wav, &model, &language, prompt.as_deref())
+            state.local.transcribe(&wav, &model, &language)
         })
         .await
         .map_err(|error| error.to_string())?;
@@ -339,12 +337,12 @@ fn become_idle(app: &AppHandle) {
     state::publish(app);
 }
 
-pub fn schedule_whisper_unload(state: &Shared) {
+pub fn schedule_local_unload(state: &Shared) {
     let state = state.clone();
     tauri::async_runtime::spawn(async move {
-        tokio::time::sleep(WHISPER_IDLE_UNLOAD).await;
+        tokio::time::sleep(LOCAL_IDLE_UNLOAD).await;
         if state.phase() == Phase::Idle {
-            state.whisper.unload_if_idle_for(WHISPER_IDLE_UNLOAD);
+            state.local.unload_if_idle_for(LOCAL_IDLE_UNLOAD);
         }
     });
 }

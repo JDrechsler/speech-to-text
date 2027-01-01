@@ -24,7 +24,7 @@ Coming from version 1? See [Upgrading from version 1](#upgrading-from-version-1-
 
 | Engine | Where your audio goes | What you need |
 |---|---|---|
-| 🔒 **Whisper** (on this computer) | **Nowhere.** It is transcribed on your computer and works without internet. | A one-time model download in Settings (148 MB to 1.6 GB) |
+| 🔒 **Cohere Transcribe 2** (on this computer) | **Nowhere.** It is transcribed on your computer and works without internet. | A one-time model download in Settings (335 MB to 2.35 GB) |
 | ☁️ **MAI-Transcribe-2.5** | Uploaded to **Microsoft Azure** | Your own Azure Speech key and endpoint |
 | ☁️ **Scribe v3** | Uploaded to **ElevenLabs** | Your own ElevenLabs API key |
 | ☁️ **Universal-3.5 Pro** | Uploaded to **AssemblyAI** | Your own AssemblyAI API key |
@@ -49,7 +49,7 @@ Everything else stays on your computer too:
 - **Your personal dictionary** is a local file that is never part of this repository.
 - **No analytics, no telemetry, no account.** The app only goes online to download a model when you click Download, to reach the cloud engine you selected, and to reach a rewrite model if you add one.
 
-If you dictate anything confidential at work, use Whisper, or check your company's rules for the cloud provider first.
+If you dictate anything confidential at work, use Cohere Transcribe 2 (offline), or check your company's rules for the cloud provider first.
 
 ## Install
 
@@ -82,7 +82,7 @@ The finished app and installers are in `src-tauri/target/release/bundle/`.
 
 ## First start
 
-1. **Settings opens by itself** with the Whisper row open. Click **Download** next to **Large v3 Turbo (compact)**. It is the recommended model: 574 MB, very accurate, 99 languages.
+1. **Settings opens by itself** with the Cohere Transcribe 2 row open. Click **Download** next to **Cohere Transcribe 2**. It is the recommended model: 2.35 GB, near-cloud accuracy, 14 languages with mixed-language code-switching (or pick a smaller compact/Nano model down to 335 MB).
 2. Press **⌥ Space** (Alt+Space), say something, press it again.
 3. On a Mac, allow **Microphone** access when macOS asks, and **Accessibility** when asked. Accessibility lets the app paste the text for you. Without it the text is still copied to the clipboard and you paste with ⌘V.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.0
+
+- Replaced the offline Whisper engine with Cohere Transcribe 2 (running natively through transcribe.cpp with Metal on Apple Silicon), delivering much higher accuracy, faster transcription, and seamless code-switching across 14 languages.
+- All four offline models in Settings are now downloadable Cohere Transcribe 2 models, from the compact 335 MB Nano model up to the recommended 2.35 GB 8-bit model.
+- Added a built-in loopback transcription endpoint so companion tools on the same computer (like JD-Key's MacLink relay) can reuse the downloaded offline model automatically without running a separate server.
+
 ## 2.4.0
 
 - All cloud engines now run through OpenRouter, so one OpenRouter API key works for MAI-Transcribe 2.5, Universal-3.6 Pro, Scribe v3, GPT Transcribe and Step-Audio 3 ASR. Add your OpenRouter API key once at the top of the Cloud tab in Settings.

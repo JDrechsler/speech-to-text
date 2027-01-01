@@ -9,6 +9,8 @@ mod dictionary;
 mod engines;
 mod frontmost;
 mod history;
+mod local;
+mod local_server;
 mod login_item;
 mod media;
 mod microphone;
@@ -22,7 +24,6 @@ mod session;
 mod settings;
 mod state;
 mod tray;
-mod whisper;
 mod windows;
 
 use std::time::Duration;
@@ -130,9 +131,11 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             dictionary::ensure_file_exists();
-            engines::export_manifest();
             history::cleanup_expired();
-            app.manage(state::AppState::new(media::Media::new(app.path().resource_dir().ok())));
+            let app_state = state::AppState::new(media::Media::new(app.path().resource_dir().ok()));
+            engines::export_manifest(app_state.local_model());
+            local_server::start(app_state.clone());
+            app.manage(app_state);
             tray::create(app.handle())?;
             windows::create_overlay(app.handle())?;
             register_shortcuts(app.handle());
@@ -147,7 +150,7 @@ pub fn run() {
 
     app.run(|app, event| match event {
         RunEvent::ExitRequested { api, code: None, .. } => api.prevent_exit(),
-        RunEvent::Exit => state::shared(app).whisper.unload(),
+        RunEvent::Exit => state::shared(app).local.unload(),
         _ => {}
     });
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ask } from "@tauri-apps/plugin-dialog";
-  import { api, errorText, formatBytes, type Language, type WhisperModel } from "$lib/api";
+  import { api, errorText, formatBytes, type Language, type LocalModel } from "$lib/api";
 
   let {
     models,
@@ -11,7 +11,7 @@
     languages,
     onchange,
   }: {
-    models: WhisperModel[];
+    models: LocalModel[];
     progress: Record<string, number>;
     failures: Record<string, string>;
     isEngineSelected: boolean;
@@ -20,20 +20,20 @@
     onchange: () => void;
   } = $props();
 
-  async function use(model: WhisperModel) {
-    await api.selectWhisperModel(model.id);
+  async function use(model: LocalModel) {
+    await api.selectLocalModel(model.id);
     onchange();
   }
 
-  function download(model: WhisperModel) {
+  function download(model: LocalModel) {
     progress[model.id] = 0;
     delete failures[model.id];
-    api.downloadWhisperModel(model.id).catch((error) => {
+    api.downloadLocalModel(model.id).catch((error) => {
       if (errorText(error) !== "Download cancelled") failures[model.id] = errorText(error);
     });
   }
 
-  async function remove(model: WhisperModel) {
+  async function remove(model: LocalModel) {
     const confirmed = await ask("You can download it again at any time.", {
       title: `Delete ${model.name}?`,
       kind: "warning",
@@ -42,7 +42,7 @@
     });
     if (!confirmed) return;
     try {
-      await api.deleteWhisperModel(model.id);
+      await api.deleteLocalModel(model.id);
     } catch (error) {
       failures[model.id] = errorText(error);
     }
@@ -50,7 +50,7 @@
   }
 
   async function setLanguage(code: string) {
-    await api.setWhisperLanguage(code);
+    await api.setLocalLanguage(code);
     onchange();
   }
 </script>
@@ -67,7 +67,7 @@
       {#if progress[model.id] !== undefined}
         <progress max="1" value={progress[model.id]}></progress>
         <span class="percent">{Math.round(progress[model.id] * 100)}%</span>
-        <button onclick={() => api.cancelWhisperDownload(model.id)}>Cancel</button>
+        <button onclick={() => api.cancelLocalDownload(model.id)}>Cancel</button>
       {:else if model.isInstalled}
         {#if isEngineSelected && model.isSelected}
           <span class="local-text">✓ In use</span>
@@ -84,7 +84,9 @@
     {/if}
   </div>
 {/each}
-<span class="note">Bigger models are more accurate and use more memory. Hover a model for details.</span>
+<span class="note">
+  Powered by Cohere Transcribe 2 (14 languages with mixed-language code-switching). Bigger models are more accurate and use more memory. Hover a model for details.
+</span>
 <label class="field-row">
   <span>Spoken language</span>
   <select value={language} onchange={(event) => setLanguage(event.currentTarget.value)}>

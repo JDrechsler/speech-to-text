@@ -73,7 +73,7 @@ impl std::error::Error for CloudError {}
 impl CloudError {
     fn message(&self) -> String {
         match self {
-            CloudError::LocalEngine => "Whisper runs on this computer, not in the cloud.".into(),
+            CloudError::LocalEngine => "Cohere Transcribe 2 runs on this computer, not in the cloud.".into(),
             CloudError::MissingKey(engine) => {
                 format!("{} needs your OpenRouter API key. Add it in Settings.", label(*engine))
             }
@@ -286,10 +286,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn whisper_is_refused_before_any_attempt() {
+    async fn local_engine_is_refused_before_any_attempt() {
         let attempts = Cell::new(0);
         let count = |_| attempts.set(attempts.get() + 1);
-        let result = transcribe(&request(Engine::Whisper), count).await;
+        let result = transcribe(&request(Engine::Local), count).await;
         assert!(matches!(result, Err(CloudError::LocalEngine)));
         assert_eq!(attempts.get(), 0);
     }

@@ -8,8 +8,8 @@ use tauri_plugin_opener::OpenerExt;
 use crate::audio::{self, InputDevice};
 use crate::dictionary;
 use crate::engines::{self, Engine, EngineInfo};
-use crate::models::{self, WhisperModel};
 use crate::login_item;
+use crate::models::{self, LocalModel};
 use crate::paste;
 use crate::paths;
 use crate::secrets;
@@ -25,17 +25,18 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         engine_status,
         set_engine,
         use_cloud,
-        set_whisper_language,
+        set_local_language,
         set_stepfun_language,
         set_spoken_languages,
         set_microphone,
         set_pause_media,
-        whisper_models,
-        whisper_languages,
-        select_whisper_model,
-        download_whisper_model,
-        cancel_whisper_download,
-        delete_whisper_model,
+        local_models,
+        local_languages,
+        spoken_language_catalog,
+        select_local_model,
+        download_local_model,
+        cancel_local_download,
+        delete_local_model,
         saved_credentials,
         save_credential,
         remove_credential,
@@ -105,13 +106,13 @@ fn set_engine(app: AppHandle, engine: Engine) -> Settings {
 
 #[tauri::command]
 fn use_cloud(app: AppHandle, cloud: bool) -> Settings {
-    let engine = if cloud { state::shared(&app).settings().preferred_cloud() } else { Engine::Whisper };
+    let engine = if cloud { state::shared(&app).settings().preferred_cloud() } else { Engine::Local };
     set_engine(app, engine)
 }
 
 #[tauri::command]
-fn set_whisper_language(app: AppHandle, language: String) -> Settings {
-    state::shared(&app).update_settings(|settings| settings.whisper_language = language)
+fn set_local_language(app: AppHandle, language: String) -> Settings {
+    state::shared(&app).update_settings(|settings| settings.local_language = language)
 }
 
 #[tauri::command]
@@ -139,16 +140,16 @@ fn set_pause_media(app: AppHandle, enabled: bool) -> Settings {
 #[serde(rename_all = "camelCase")]
 struct ModelStatus {
     #[serde(flatten)]
-    model: WhisperModel,
+    model: LocalModel,
     is_installed: bool,
     is_selected: bool,
     is_downloading: bool,
 }
 
 #[tauri::command]
-fn whisper_models(app: AppHandle) -> Vec<ModelStatus> {
+fn local_models(app: AppHandle) -> Vec<ModelStatus> {
     let state = state::shared(&app);
-    let selected = state.whisper_model().id;
+    let selected = state.local_model().id;
     models::CATALOG
         .iter()
         .map(|model| ModelStatus {
@@ -167,20 +168,26 @@ struct Language {
 }
 
 #[tauri::command]
-fn whisper_languages() -> Vec<Language> {
+fn local_languages() -> Vec<Language> {
     models::LANGUAGES.iter().map(|&(code, name)| Language { code, name }).collect()
 }
 
 #[tauri::command]
-fn select_whisper_model(app: AppHandle, id: String) -> Result<Settings, String> {
-    models::find(&id).ok_or("Unknown model")?;
+fn spoken_language_catalog() -> Vec<Language> {
+    models::SPOKEN_LANGUAGES.iter().map(|&(code, name)| Language { code, name }).collect()
+}
+
+#[tauri::command]
+fn select_local_model(app: AppHandle, id: String) -> Result<Settings, String> {
+    let model = models::find(&id).ok_or("Unknown model")?;
     let state = state::shared(&app);
     let updated = state.update_settings(|settings| {
-        settings.whisper_model = Some(id);
-        settings.engine = Engine::Whisper;
+        settings.local_model = Some(id);
+        settings.engine = Engine::Local;
     });
+    engines::export_manifest(model);
     let unload_state = state.clone();
-    std::thread::spawn(move || unload_state.whisper.unload());
+    std::thread::spawn(move || unload_state.local.unload());
     Ok(updated)
 }
 
@@ -194,7 +201,7 @@ struct DownloadProgress {
 }
 
 #[tauri::command]
-async fn download_whisper_model(app: AppHandle, id: String) -> Result<(), String> {
+async fn download_local_model(app: AppHandle, id: String) -> Result<(), String> {
     let model = models::find(&id).ok_or("Unknown model")?;
     let state = state::shared(&app);
     let emitter = app.clone();
@@ -212,6 +219,9 @@ async fn download_whisper_model(app: AppHandle, id: String) -> Result<(), String
             }
         })
         .await;
+    if result.is_ok() {
+        engines::export_manifest(state.local_model());
+    }
     let _ = app.emit(
         "model-download",
         DownloadProgress { id: model.id, fraction: 1.0, done: true, error: result.clone().err() },
@@ -220,24 +230,27 @@ async fn download_whisper_model(app: AppHandle, id: String) -> Result<(), String
 }
 
 #[tauri::command]
-fn cancel_whisper_download(app: AppHandle, id: String) {
+fn cancel_local_download(app: AppHandle, id: String) {
     if let Some(model) = models::find(&id) {
         state::shared(&app).downloads.cancel(model);
     }
 }
 
 #[tauri::command]
-async fn delete_whisper_model(app: AppHandle, id: String) -> Result<(), String> {
+async fn delete_local_model(app: AppHandle, id: String) -> Result<(), String> {
     let model = models::find(&id).ok_or("Unknown model")?;
     let state = state::shared(&app);
-    tauri::async_runtime::spawn_blocking(move || {
-        if state.whisper_model().id == model.id {
-            state.whisper.unload();
+    let outcome = tauri::async_runtime::spawn_blocking(move || {
+        if state.local_model().id == model.id {
+            state.local.unload();
         }
-        models::delete(model)
+        let deleted = models::delete(model);
+        engines::export_manifest(state.local_model());
+        deleted
     })
     .await
-    .map_err(|error| error.to_string())?
+    .map_err(|error| error.to_string())?;
+    outcome
 }
 
 #[tauri::command]

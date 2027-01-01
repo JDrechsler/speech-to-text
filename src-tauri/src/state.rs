@@ -6,12 +6,12 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::audio::Recorder;
 use crate::engines::{self, Engine};
+use crate::local::LocalTranscriber;
 use crate::media::Media;
 use crate::models::{self, Downloads};
 use crate::profiles::ActiveProfile;
 use crate::secrets;
 use crate::settings::{self, Settings};
-use crate::whisper::LocalWhisper;
 use crate::windows;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -41,7 +41,7 @@ pub struct OverlayState {
 
 pub struct AppState {
     pub settings: Mutex<Settings>,
-    pub whisper: LocalWhisper,
+    pub local: LocalTranscriber,
     pub downloads: Downloads,
     pub media: Media,
     pub generation: AtomicU64,
@@ -57,7 +57,7 @@ impl AppState {
     pub fn new(media: Media) -> Shared {
         Arc::new(AppState {
             settings: Mutex::new(settings::load()),
-            whisper: LocalWhisper::default(),
+            local: LocalTranscriber::default(),
             downloads: Downloads::default(),
             media,
             generation: AtomicU64::new(0),
@@ -92,8 +92,8 @@ impl AppState {
         true
     }
 
-    pub fn whisper_model(&self) -> &'static models::WhisperModel {
-        models::selected(self.settings().whisper_model.as_deref())
+    pub fn local_model(&self) -> &'static models::LocalModel {
+        models::selected(self.settings().local_model.as_deref())
     }
 
     pub fn overlay_state(&self) -> OverlayState {
@@ -132,7 +132,7 @@ pub fn choose_engine(state: &Shared, engine: Engine) -> Settings {
     });
     if !engine.is_local() {
         let state = state.clone();
-        std::thread::spawn(move || state.whisper.unload());
+        std::thread::spawn(move || state.local.unload());
     }
     settings
 }
@@ -163,9 +163,9 @@ pub fn credential_value(field: &engines::CredentialField, settings: &Settings) -
 
 pub fn engine_setup_hint(engine: Engine, state: &AppState) -> Option<String> {
     if engine.is_local() {
-        let model = state.whisper_model();
+        let model = state.local_model();
         return (!model.is_installed())
-            .then(|| "No Whisper model downloaded yet. Open Settings and download one.".to_string());
+            .then(|| "No Cohere Transcribe 2 model downloaded yet. Open Settings and download one.".to_string());
     }
     let settings = state.settings();
     let missing = engine
